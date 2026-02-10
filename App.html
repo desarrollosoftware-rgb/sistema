@@ -1,0 +1,2883 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <base target="_top" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SGD Institucional</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --primary: #2563eb;
+        --primary-dark: #1e40af;
+        --secondary: #10b981;
+        --danger: #ef4444;
+        --warning: #f59e0b;
+        --dark: #0f172a;
+        --dark-secondary: #1e293b;
+        --dark-tertiary: #334155;
+        --light: #f8fafc;
+        --border: #e2e8f0;
+        --text-primary: #0f172a;
+        --text-secondary: #64748b;
+        --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        background: var(--light);
+        color: var(--text-primary);
+        line-height: 1.6;
+      }
+
+      .hidden { display: none !important; }
+
+      /* ========================================================================
+         LOGIN
+      ======================================================================== */
+
+      .login-screen {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px;
+        background: var(--gradient-1);
+      }
+
+      .login-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: var(--shadow-xl);
+        max-width: 980px;
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        overflow: hidden;
+      }
+
+      .login-media {
+        background: url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80') center/cover no-repeat;
+        padding: 32px;
+        display: flex;
+        align-items: flex-end;
+        color: white;
+        position: relative;
+      }
+
+      .login-media::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+      }
+
+      .login-media-content {
+        position: relative;
+        z-index: 1;
+      }
+
+      .login-media h1 {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 32px;
+        margin-bottom: 8px;
+      }
+
+      .login-media p {
+        font-size: 14px;
+        opacity: 0.9;
+      }
+
+      .login-form {
+        padding: 48px 40px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .login-form h2 {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 26px;
+      }
+
+      .form-stack { display: grid; gap: 16px; }
+
+      label {
+        font-weight: 600;
+        margin-bottom: 6px;
+        display: block;
+        font-size: 14px;
+        color: var(--text-primary);
+      }
+
+      input, select, textarea {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-size: 14px;
+        font-family: 'Inter', sans-serif;
+        transition: all 0.2s;
+      }
+
+      input:focus, select:focus, textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      }
+
+      .btn {
+        padding: 12px 18px;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.2s;
+        font-size: 14px;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+      }
+
+      .btn-primary { background: var(--primary); color: white; }
+      .btn-primary:hover { background: var(--primary-dark); }
+
+      .btn-secondary { background: var(--dark-secondary); color: white; }
+      .btn-secondary:hover { background: var(--dark); }
+
+      .btn-success { background: var(--secondary); color: white; }
+      .btn-success:hover { background: #059669; }
+
+      .btn-danger { background: var(--danger); color: white; }
+      .btn-danger:hover { background: #dc2626; }
+
+      .btn-link { background: transparent; color: var(--primary); padding: 8px 12px; }
+      .btn-link:hover { background: rgba(37, 99, 235, 0.1); }
+
+      .btn-icon {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .btn-sm {
+        padding: 8px 14px;
+        font-size: 13px;
+      }
+
+      .alert {
+        padding: 12px 16px;
+        border-radius: 10px;
+        font-size: 14px;
+      }
+
+      .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+      .alert-success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+      .alert-warning { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+      .alert-info { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+
+      /* ========================================================================
+         MAIN APP
+      ======================================================================== */
+
+      .app-container { display: none; min-height: 100vh; }
+      .app-container.active { display: flex; }
+
+      .sidebar {
+        width: 280px;
+        background: var(--dark);
+        color: white;
+        position: fixed;
+        height: 100vh;
+        overflow-y: auto;
+        z-index: 100;
+      }
+
+      .sidebar-header {
+        padding: 30px 24px;
+        border-bottom: 1px solid var(--dark-tertiary);
+      }
+
+      .sidebar-header h1 {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 4px;
+        background: var(--gradient-1);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .sidebar-header p {
+        font-size: 13px;
+        color: #94a3b8;
+        font-weight: 500;
+      }
+
+      .nav-menu { padding: 20px 0; }
+
+      .nav-section-title {
+        padding: 12px 24px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #94a3b8;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255,255,255,0.03);
+        border-left: 3px solid var(--primary);
+      }
+
+      .nav-item {
+        padding: 12px 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border-left: 3px solid transparent;
+        color: #cbd5e1;
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .nav-item:hover {
+        background: var(--dark-secondary);
+        color: white;
+        border-left-color: var(--primary);
+      }
+
+      .nav-item.active {
+        background: var(--dark-secondary);
+        color: white;
+        border-left-color: var(--primary);
+      }
+
+      .main-content {
+        flex: 1;
+        margin-left: 280px;
+        background: var(--light);
+      }
+
+      .top-bar {
+        background: white;
+        padding: 20px 32px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .top-bar-left h2 {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 4px;
+      }
+
+      .breadcrumb {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .top-bar-right {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+      }
+
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 16px;
+        background: var(--light);
+        border-radius: 12px;
+      }
+
+      .user-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--gradient-1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        color: white;
+      }
+
+      .user-details {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .user-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .user-role {
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+
+      .btn-logout {
+        padding: 8px 16px;
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        transition: all 0.2s;
+      }
+
+      .btn-logout:hover {
+        background: var(--danger);
+        color: white;
+        border-color: var(--danger);
+      }
+
+      .content { padding: 32px; max-width: 1400px; }
+
+      .card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border);
+        margin-bottom: 20px;
+      }
+
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .card-title {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .card-description {
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin-top: 4px;
+      }
+
+      .stats-grid {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        margin-bottom: 24px;
+      }
+
+      .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
+        transition: all 0.2s;
+      }
+
+      .stat-card:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+      }
+
+      .stat-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+      }
+
+      .stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--text-primary);
+        font-family: 'Space Grotesk', sans-serif;
+      }
+
+      .stat-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 12px;
+        font-size: 20px;
+      }
+
+      .stat-icon.primary { background: rgba(37, 99, 235, 0.1); color: var(--primary); }
+      .stat-icon.success { background: rgba(16, 185, 129, 0.1); color: var(--secondary); }
+      .stat-icon.warning { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+      .stat-icon.danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+
+      .form-grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .checkbox-group {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        margin-top: 12px;
+      }
+
+      .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+        cursor: pointer;
+        padding: 8px 12px;
+        border-radius: 8px;
+        transition: all 0.2s;
+      }
+
+      .checkbox-label:hover {
+        background: var(--light);
+      }
+
+      .checkbox-label input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+      }
+
+      .select-list {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        max-height: 400px;
+        overflow-y: auto;
+      }
+
+      .select-list-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+        transition: all 0.2s;
+        cursor: pointer;
+      }
+
+      .select-list-item:last-child {
+        border-bottom: none;
+      }
+
+      .select-list-item:hover {
+        background: var(--light);
+      }
+
+      .select-list-item.selected {
+        background: rgba(37, 99, 235, 0.1);
+        border-left: 3px solid var(--primary);
+      }
+
+      .select-list-item-content {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .select-list-item-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: rgba(37, 99, 235, 0.1);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+      }
+
+      .select-list-item-text {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .select-list-item-title {
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--text-primary);
+      }
+
+      .select-list-item-subtitle {
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+
+      .select-list-item-action {
+        display: flex;
+        gap: 8px;
+      }
+
+      .upload-area {
+        border: 2px dashed var(--border);
+        border-radius: 12px;
+        padding: 32px;
+        text-align: center;
+        transition: all 0.2s;
+        cursor: pointer;
+        background: var(--light);
+      }
+
+      .upload-area:hover {
+        border-color: var(--primary);
+        background: rgba(37, 99, 235, 0.05);
+      }
+
+      .upload-area.dragover {
+        border-color: var(--primary);
+        background: rgba(37, 99, 235, 0.1);
+      }
+
+      .upload-icon {
+        font-size: 48px;
+        margin-bottom: 12px;
+        color: var(--primary);
+      }
+
+      .upload-text {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 4px;
+      }
+
+      .upload-hint {
+        font-size: 14px;
+        color: var(--text-secondary);
+      }
+
+      .file-preview {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        background: var(--light);
+        border-radius: 10px;
+        margin-top: 12px;
+      }
+
+      .file-preview-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background: var(--primary);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+      }
+
+      .file-preview-info {
+        flex: 1;
+      }
+
+      .file-preview-name {
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--text-primary);
+      }
+
+      .file-preview-size {
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 16px;
+      }
+
+      th, td {
+        text-align: left;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        font-size: 14px;
+      }
+
+      th {
+        background: var(--light);
+        font-weight: 600;
+        color: var(--text-primary);
+        position: sticky;
+        top: 0;
+      }
+
+      tr:hover td {
+        background: rgba(37, 99, 235, 0.02);
+      }
+
+      .status {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .status-PENDIENTE { background: #fef3c7; color: #92400e; }
+      .status-EN-REVISION { background: #dbeafe; color: #1e40af; }
+      .status-APROBADO { background: #d1fae5; color: #065f46; }
+      .status-RECHAZADO { background: #fee2e2; color: #991b1b; }
+      .status-ACTIVO { background: #d1fae5; color: #065f46; }
+
+      .action-buttons {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .modal.active {
+        display: flex;
+      }
+
+      .modal-content {
+        background: white;
+        border-radius: 16px;
+        padding: 32px;
+        max-width: 600px;
+        width: 100%;
+        box-shadow: var(--shadow-xl);
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+      }
+
+      .modal-title {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 24px;
+        font-weight: 700;
+      }
+
+      .btn-close {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: var(--text-secondary);
+        padding: 0;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        transition: all 0.2s;
+      }
+
+      .btn-close:hover {
+        background: var(--light);
+        color: var(--text-primary);
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 48px 24px;
+        color: var(--text-secondary);
+      }
+
+      .empty-state-icon {
+        font-size: 48px;
+        margin-bottom: 16px;
+        opacity: 0.5;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: var(--border);
+        border-radius: 999px;
+        overflow: hidden;
+        margin-top: 8px;
+      }
+
+      .progress-bar-fill {
+        height: 100%;
+        background: var(--primary);
+        border-radius: 999px;
+        transition: width 0.3s;
+      }
+
+      @media (max-width: 900px) {
+        .login-card { grid-template-columns: 1fr; }
+        .login-media { min-height: 220px; }
+        .sidebar { position: static; width: 100%; height: auto; }
+        .main-content { margin-left: 0; }
+        .app-container.active { flex-direction: column; }
+        .form-grid { grid-template-columns: 1fr; }
+        .stats-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="login-screen" class="login-screen">
+      <div class="login-card">
+        <div class="login-media">
+          <div class="login-media-content">
+            <h1>SGD Institucional</h1>
+            <p>Gestión documental académica profesional y auditable.</p>
+          </div>
+        </div>
+        <div class="login-form">
+          <h2>Bienvenido</h2>
+          <p>Accede con tu correo institucional.</p>
+          <div class="form-stack">
+            <div>
+              <label for="email">Correo institucional</label>
+              <input id="email" type="email" placeholder="usuario@institucion.edu" />
+            </div>
+            <div>
+              <label for="password">Contraseña</label>
+              <input id="password" type="password" placeholder="********" />
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="handleLogin()">Ingresar</button>
+          <button class="btn btn-link" onclick="toggleRecovery(true)">¿Olvidó su contraseña?</button>
+          <div id="login-message"></div>
+
+          <div id="recovery-section" class="hidden">
+            <h3>Recuperar contraseña</h3>
+            <div class="form-stack">
+              <div>
+                <label for="recovery-email">Correo registrado</label>
+                <input id="recovery-email" type="email" placeholder="usuario@institucion.edu" />
+              </div>
+              <div>
+                <label for="recovery-code">Código de verificación</label>
+                <input id="recovery-code" type="text" placeholder="123456" />
+              </div>
+              <div>
+                <label for="recovery-pass">Nueva contraseña</label>
+                <input id="recovery-pass" type="password" placeholder="Nueva contraseña" />
+              </div>
+            </div>
+            <div style="margin-top: 12px; display: flex; gap: 12px;">
+              <button class="btn btn-primary" onclick="sendRecoveryCode()">Enviar código</button>
+              <button class="btn btn-secondary" onclick="confirmRecovery()">Actualizar contraseña</button>
+              <button class="btn btn-link" onclick="toggleRecovery(false)">Volver</button>
+            </div>
+            <div id="recovery-message"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="app-container" class="app-container">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <h1>SGD</h1>
+          <p id="sidebar-role">Panel</p>
+        </div>
+        <nav class="nav-menu">
+          <div class="nav-section-title">PRINCIPAL</div>
+          <div class="nav-item active" data-section="dashboard" onclick="showSection('dashboard', this)">📊 Dashboard</div>
+          <div class="nav-item" data-section="docente" onclick="showSection('docente', this)">👨‍🏫 Docente</div>
+          <div class="nav-item" data-section="admin" onclick="showSection('admin', this)">📋 Coordinación</div>
+          <div class="nav-item" data-section="superadmin" onclick="showSection('superadmin', this)">⚙️ Superadmin</div>
+        </nav>
+      </aside>
+
+      <main class="main-content">
+        <div class="top-bar">
+          <div class="top-bar-left">
+            <h2 id="page-title">Dashboard</h2>
+            <div class="breadcrumb">
+              <span id="breadcrumb-role">SGD</span>
+              <span>›</span>
+              <span id="breadcrumb-page">Dashboard</span>
+            </div>
+          </div>
+          <div class="top-bar-right">
+            <div class="user-info">
+              <div class="user-avatar" id="user-avatar">--</div>
+              <div class="user-details">
+                <div class="user-name" id="top-user">Usuario</div>
+                <div class="user-role" id="top-role">Rol</div>
+              </div>
+            </div>
+            <button class="btn-logout" onclick="logout()">Cerrar Sesión</button>
+          </div>
+        </div>
+
+        <div class="content">
+          <section id="dashboard" class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Dashboard Global de Cumplimiento</h3>
+                <p class="card-description">Vista general del progreso institucional</p>
+              </div>
+              <div class="form-group" style="max-width: 220px;">
+                <label for="dashboard-periodo">📅 Periodo</label>
+                <select id="dashboard-periodo">
+                  <option value="">Todos</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="stats-grid" style="margin-bottom: 24px;">
+              <div class="stat-card">
+                <div class="stat-icon primary">🎓</div>
+                <div class="stat-label">Total Carreras</div>
+                <div class="stat-value" id="super-total-carreras">0</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon success">👥</div>
+                <div class="stat-label">Total Docentes</div>
+                <div class="stat-value" id="super-total-docentes">0</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon warning">📄</div>
+                <div class="stat-label">Documentos Totales</div>
+                <div class="stat-value" id="super-total-docs">0</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon primary">📊</div>
+                <div class="stat-label">Cumplimiento Global</div>
+                <div class="stat-value" id="super-cumplimiento-global">0%</div>
+              </div>
+            </div>
+
+            <table id="superadmin-dashboard">
+              <thead>
+                <tr>
+                  <th>Carrera</th>
+                  <th>Docente</th>
+                  <th>Total</th>
+                  <th>Subidos</th>
+                  <th>Pendientes</th>
+                  <th>Cumplimiento</th>
+                  <th>Periodo</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </section>
+
+          <section id="docente" class="card hidden">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Panel Docente</h3>
+                <p class="card-description">Gestión de materias y documentos asignados</p>
+              </div>
+              <div class="form-group" style="max-width: 220px;">
+                <label for="docente-periodo">📅 Periodo</label>
+                <select id="docente-periodo" onchange="handleDocentePeriodoChange()">
+                  <option value="">Cargando...</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="stats-grid" style="margin-bottom: 24px;">
+              <div class="stat-card">
+                <div class="stat-icon primary">👤</div>
+                <div class="stat-label">Docente</div>
+                <div class="stat-value" id="docente-nombre-stat" style="font-size: 20px;">-</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon success">🎓</div>
+                <div class="stat-label">Carrera</div>
+                <div class="stat-value" id="docente-carrera-stat" style="font-size: 18px;">-</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon warning">📚</div>
+                <div class="stat-label">Materias Asignadas</div>
+                <div class="stat-value" id="docente-materias-count">0</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon danger">📄</div>
+                <div class="stat-label">Documentos Pendientes</div>
+                <div class="stat-value" id="docente-docs-pendientes">0</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h4 style="margin-bottom: 16px;">📚 Mis Materias</h4>
+              <table id="docente-materias">
+                <thead>
+                  <tr>
+                    <th>Carrera</th>
+                    <th>Nivel</th>
+                    <th>Materia</th>
+                    <th>Periodo</th>
+                    <th>Documentos</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <div class="card" id="docente-tareas-generales">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title" style="font-size: 18px;">🎯 Tareas Generales del Periodo</h4>
+                  <p class="card-description">Requisitos institucionales no ligados a materias</p>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="openCapacitacionModal()">🎓 Registrar capacitación</button>
+              </div>
+              <div id="docente-generales-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title" style="font-size: 18px;">📄 Tareas por Materia</h4>
+                  <p class="card-description">Documentos requeridos por materia (cada fila incluye su botón de carga)</p>
+                </div>
+              </div>
+              <div id="docente-documentos-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title" style="font-size: 18px;">🎓 Capacitaciones Registradas</h4>
+                  <p class="card-description">Certificados cargados por el docente</p>
+                </div>
+              </div>
+              <table id="docente-capacitaciones">
+                <thead>
+                  <tr>
+                    <th>Fecha Registro</th>
+                    <th>Nombre Certificado</th>
+                    <th>Horas</th>
+                    <th>Entidad</th>
+                    <th>Lugar</th>
+                    <th>Estado</th>
+                    <th>Enlace</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="7" class="empty-state">
+                      <div class="empty-state-icon">🎓</div>
+                      <div>No hay capacitaciones registradas aún</div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title" style="font-size: 18px;">📁 Mis Documentos Subidos</h4>
+                  <p class="card-description">Historial de documentos entregados</p>
+                </div>
+              </div>
+              <table id="docente-historial">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Materia</th>
+                    <th>Documento</th>
+                    <th>Estado</th>
+                    <th>Observación</th>
+                    <th>Enlace</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="6" class="empty-state">
+                      <div class="empty-state-icon">📁</div>
+                      <div>No hay documentos subidos aún</div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="admin" class="card hidden">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Panel de Coordinación</h3>
+                <p class="card-description">Gestión de requisitos, seguimiento y aprobación de documentos</p>
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-icon primary">👥</div>
+                <div class="stat-label">Total Docentes</div>
+                <div class="stat-value" id="stat-total">0</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon success">✓</div>
+                <div class="stat-label">Documentos Subidos</div>
+                <div class="stat-value" id="stat-subidos">0</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon warning">⏱</div>
+                <div class="stat-label">Pendientes</div>
+                <div class="stat-value" id="stat-pendientes">0</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon success">🎓</div>
+                <div class="stat-label">Capacitaciones</div>
+                <div class="stat-value" id="stat-capacitaciones">0</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon primary">📊</div>
+                <div class="stat-label">% Cumplimiento</div>
+                <div class="stat-value" id="stat-cumplimiento">0%</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title" style="font-size: 18px;">📈 Seguimiento por Docente</h4>
+                  <p class="card-description">Monitoreo del progreso de cada docente</p>
+                </div>
+                <div class="form-group" style="max-width: 220px;">
+                  <label for="admin-periodo-seguimiento">📅 Periodo</label>
+                  <select id="admin-periodo-seguimiento">
+                    <option value="">Todos</option>
+                  </select>
+                </div>
+              </div>
+              <table id="admin-seguimiento">
+                <thead>
+                  <tr>
+                    <th>Docente</th>
+                    <th>Total</th>
+                    <th>Subidos</th>
+                    <th>Pendientes</th>
+                    <th>Cumplimiento</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title" style="font-size: 18px;">👥 Docentes por carrera</h4>
+                  <p class="card-description">Listado de docentes que imparten materias en la carrera</p>
+                </div>
+              </div>
+              <table id="admin-docentes-carrera">
+                <thead>
+                  <tr>
+                    <th>Docente</th>
+                    <th>Correo</th>
+                    <th>Total Materias</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="3" class="empty-state">
+                      <div class="empty-state-icon">👥</div>
+                      <div>Sin datos cargados</div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card">
+            <div class="card-header">
+              <div>
+                <h4 class="card-title" style="font-size: 18px;">✏️ Habilitar Requisitos Documentales</h4>
+                <p class="card-description">Seleccione los documentos que serán obligatorios para los docentes</p>
+              </div>
+            </div>
+            <div class="card" style="margin-top: 16px;">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title" style="font-size: 18px;">📌 Qué debe mostrar el sistema (CACES/CES)</h4>
+                  <p class="card-description">Listado de evidencias y reportes requeridos</p>
+                </div>
+              </div>
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <div class="stat-label">Evidencias docentes</div>
+                  <div>Evidencias docentes, Sílabo, Guías, Evaluaciones, Instrumentos de evaluación, Actas, Planificación</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Evidencias de gestión</div>
+                  <div>Listado de docentes, Listado de materias, Requisitos por carrera</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Cumplimiento</div>
+                  <div>Cumplimiento por semestre, Reportes de cumplimiento, Históricos por periodo</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Mejora continua</div>
+                  <div>Evidencias de mejora continua, Gráficos de avance</div>
+                </div>
+              </div>
+            </div>
+
+              <div class="form-grid" style="margin-bottom: 24px;">
+                <div class="form-group">
+                  <label for="admin-periodo">📅 Periodo Académico</label>
+                  <select id="admin-periodo">
+                    <option value="">Seleccione un periodo</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="admin-materia">📖 Materia</label>
+                  <select id="admin-materia">
+                    <option value="">Cargando...</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="admin-fecha-limite">⏰ Fecha Límite (opcional)</label>
+                  <input type="date" id="admin-fecha-limite" />
+                </div>
+              </div>
+
+              <label style="font-size: 14px; font-weight: 600; margin-bottom: 12px; display: block;">📋 Documentos Disponibles</label>
+              <div class="select-list" id="admin-documentos-select">
+                <div class="select-list-item" data-doc="PEAS">
+                  <div class="select-list-item-content">
+                    <div class="select-list-item-icon">📄</div>
+                    <div class="select-list-item-text">
+                      <div class="select-list-item-title">PEAS</div>
+                      <div class="select-list-item-subtitle">Plan de Estudio y Asignatura</div>
+                    </div>
+                  </div>
+                  <div class="select-list-item-action">
+                    <input type="checkbox" value="PEAS" checked style="width: 20px; height: 20px; cursor: pointer;" />
+                  </div>
+                </div>
+
+                <div class="select-list-item" data-doc="Evaluaciones">
+                  <div class="select-list-item-content">
+                    <div class="select-list-item-icon">📝</div>
+                    <div class="select-list-item-text">
+                      <div class="select-list-item-title">Evaluaciones</div>
+                      <div class="select-list-item-subtitle">Instrumentos de evaluación</div>
+                    </div>
+                  </div>
+                  <div class="select-list-item-action">
+                    <input type="checkbox" value="Evaluaciones" style="width: 20px; height: 20px; cursor: pointer;" />
+                  </div>
+                </div>
+
+                <div class="select-list-item" data-doc="Guías prácticas">
+                  <div class="select-list-item-content">
+                    <div class="select-list-item-icon">🔬</div>
+                    <div class="select-list-item-text">
+                      <div class="select-list-item-title">Guías prácticas</div>
+                      <div class="select-list-item-subtitle">Laboratorios y talleres</div>
+                    </div>
+                  </div>
+                  <div class="select-list-item-action">
+                    <input type="checkbox" value="Guías prácticas" checked style="width: 20px; height: 20px; cursor: pointer;" />
+                  </div>
+                </div>
+
+                <div class="select-list-item" data-doc="Planificación">
+                  <div class="select-list-item-content">
+                    <div class="select-list-item-icon">🗂️</div>
+                    <div class="select-list-item-text">
+                      <div class="select-list-item-title">Planificación</div>
+                      <div class="select-list-item-subtitle">Planificación académica del periodo</div>
+                    </div>
+                  </div>
+                  <div class="select-list-item-action">
+                    <input type="checkbox" value="Planificación" checked style="width: 20px; height: 20px; cursor: pointer;" />
+                  </div>
+                </div>
+
+                <div class="select-list-item" data-doc="Cobertura Bibliografía">
+                  <div class="select-list-item-content">
+                    <div class="select-list-item-icon">📚</div>
+                    <div class="select-list-item-text">
+                      <div class="select-list-item-title">Cobertura Bibliografía</div>
+                      <div class="select-list-item-subtitle">Evidencia de cobertura bibliográfica</div>
+                    </div>
+                  </div>
+                  <div class="select-list-item-action">
+                    <input type="checkbox" value="Cobertura Bibliografía" checked style="width: 20px; height: 20px; cursor: pointer;" />
+                  </div>
+                </div>
+
+                <div class="select-list-item" data-doc="Bibliografía">
+                  <div class="select-list-item-content">
+                    <div class="select-list-item-icon">📚</div>
+                    <div class="select-list-item-text">
+                      <div class="select-list-item-title">Bibliografía</div>
+                      <div class="select-list-item-subtitle">Referencias bibliográficas</div>
+                    </div>
+                  </div>
+                  <div class="select-list-item-action">
+                    <input type="checkbox" value="Bibliografía" style="width: 20px; height: 20px; cursor: pointer;" />
+                  </div>
+                </div>
+
+                <div class="select-list-item" data-doc="Informes">
+                  <div class="select-list-item-content">
+                    <div class="select-list-item-icon">📊</div>
+                    <div class="select-list-item-text">
+                      <div class="select-list-item-title">Informes</div>
+                      <div class="select-list-item-subtitle">Reportes de avance</div>
+                    </div>
+                  </div>
+                  <div class="select-list-item-action">
+                    <input type="checkbox" value="Informes" style="width: 20px; height: 20px; cursor: pointer;" />
+                  </div>
+                </div>
+
+                <div class="select-list-item" data-doc="Adaptaciones curriculares">
+                  <div class="select-list-item-content">
+                    <div class="select-list-item-icon">♿</div>
+                    <div class="select-list-item-text">
+                      <div class="select-list-item-title">Adaptaciones curriculares</div>
+                      <div class="select-list-item-subtitle">Inclusión educativa</div>
+                    </div>
+                  </div>
+                  <div class="select-list-item-action">
+                    <input type="checkbox" value="Adaptaciones curriculares" style="width: 20px; height: 20px; cursor: pointer;" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="action-buttons" style="margin-top: 24px;">
+                <button class="btn btn-primary" onclick="saveAdminRequisitos()">
+                  💾 Guardar Habilitación
+                </button>
+                <button class="btn btn-secondary" onclick="loadAdminAsignaciones()">
+                  🔄 Actualizar Tabla
+                </button>
+                <button class="btn btn-secondary" onclick="assignAdminTasks()">
+                  ✅ Asignar tareas
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title" style="font-size: 18px;">📝 Asignaciones de Tareas Activas</h4>
+                  <p class="card-description">Documentos habilitados para el periodo seleccionado</p>
+                </div>
+              </div>
+              <table id="admin-asignaciones">
+                <thead>
+                  <tr>
+                    <th>Periodo</th>
+                    <th>Carrera</th>
+                    <th>Materia</th>
+                    <th>Documento</th>
+                    <th>Fecha Límite</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="6" class="empty-state">
+                      <div class="empty-state-icon">📋</div>
+                      <div>Seleccione un periodo para ver las asignaciones</div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title" style="font-size: 18px;">⚡ Acciones rápidas</h4>
+                  <p class="card-description">Gestionar recordatorios y reportes</p>
+                </div>
+              </div>
+              <div class="action-buttons">
+                <button class="btn btn-primary">📧 Enviar recordatorios</button>
+                <button class="btn btn-secondary">✅ Aprobar documentos</button>
+                <button class="btn btn-secondary">📊 Descargar reporte Excel</button>
+                <button class="btn btn-secondary">📄 Descargar PDF</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="superadmin" class="card hidden">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Panel de Administración</h3>
+                <p class="card-description">Gestión institucional completa</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title" style="font-size: 18px;">📅 Gestión de Periodos Académicos</h4>
+                  <p class="card-description">Crear y administrar periodos académicos</p>
+                </div>
+                <button class="btn btn-primary" onclick="openPeriodoModal()">
+                  ➕ Nuevo Periodo
+                </button>
+              </div>
+              <div id="periodos-list" style="margin-top: 16px;">
+                <p class="card-description">Cargando periodos...</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title" style="font-size: 18px;">🎓 Gestión de Carreras</h4>
+                  <p class="card-description">Administrar carreras y coordinadores</p>
+                </div>
+                <button class="btn btn-primary" onclick="openCarreraModal()">
+                  ➕ Nueva Carrera
+                </button>
+              </div>
+              <div id="carreras-list" style="margin-top: 16px;">
+                <p class="card-description">Cargando carreras...</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title" style="font-size: 18px;">👥 Gestión de Usuarios</h4>
+                  <p class="card-description">Crear usuarios y asignar roles</p>
+                </div>
+                <button class="btn btn-primary" onclick="openUsuarioModal()">
+                  ➕ Nuevo Usuario
+                </button>
+              </div>
+              <div class="action-buttons" style="margin-top: 16px;">
+                <button class="btn btn-secondary" onclick="handleImportDocentes()">
+                  📤 Importar Docentes (CSV)
+                </button>
+                <button class="btn btn-secondary" onclick="handleImportMaterias()">
+                  📤 Importar Materias (CSV)
+                </button>
+                <button class="btn btn-secondary" onclick="handleImportAsignaciones()">
+                  📤 Importar Asignaciones (CSV)
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title" style="font-size: 18px;">📋 Usuarios registrados</h4>
+                  <p class="card-description">Listado de usuarios activos en el sistema</p>
+                </div>
+                <button class="btn btn-secondary" onclick="loadUsuariosList()">🔄 Actualizar</button>
+              </div>
+              <table id="superadmin-usuarios">
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Carrera</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="5" class="empty-state">
+                      <div class="empty-state-icon">👥</div>
+                      <div>Sin datos cargados</div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title" style="font-size: 18px;">📌 Qué debe mostrar el sistema (CACES/CES)</h4>
+                  <p class="card-description">Listado de evidencias y reportes requeridos</p>
+                </div>
+              </div>
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <div class="stat-label">Evidencias docentes</div>
+                  <div>Evidencias docentes, Sílabo, Guías, Evaluaciones, Instrumentos de evaluación, Actas, Planificación</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Evidencias de gestión</div>
+                  <div>Listado de docentes, Listado de materias, Requisitos por carrera</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Cumplimiento</div>
+                  <div>Cumplimiento por semestre, Reportes de cumplimiento, Históricos por periodo</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Mejora continua</div>
+                  <div>Evidencias de mejora continua, Gráficos de avance</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title" style="font-size: 18px;">🗂️ Filtros de Asignaciones por Carrera</h4>
+                  <p class="card-description">Visualización institucional (solo lectura para Superadmin)</p>
+                </div>
+              </div>
+
+              <div class="form-grid" style="margin-bottom: 8px;">
+                <div class="form-group">
+                  <label for="superadmin-periodo">📅 Periodo Académico</label>
+                  <select id="superadmin-periodo">
+                    <option value="">Seleccione un periodo</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="superadmin-carrera">🎓 Carrera</label>
+                  <select id="superadmin-carrera">
+                    <option value="">Seleccione una carrera</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="action-buttons" style="margin-top: 16px;">
+                <button class="btn btn-secondary" onclick="loadSuperadminAsignaciones()">
+                  🔄 Actualizar Tabla
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title" style="font-size: 18px;">🗂️ Asignaciones por Carrera</h4>
+                  <p class="card-description">Requisitos activos por periodo y carrera</p>
+                </div>
+              </div>
+              <table id="superadmin-asignaciones">
+                <thead>
+                  <tr>
+                    <th>Periodo</th>
+                    <th>Carrera</th>
+                    <th>Materia</th>
+                    <th>Documento</th>
+                    <th>Fecha Límite</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="6" class="empty-state">
+                      <div class="empty-state-icon">📋</div>
+                      <div>Seleccione un periodo y carrera para ver las asignaciones</div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title" style="font-size: 18px;">📊 Reportes y Exportaciones</h4>
+                  <p class="card-description">Descargue reportes institucionales</p>
+                </div>
+              </div>
+              <div class="action-buttons">
+                <button class="btn btn-success" onclick="downloadReport('REGISTRO_ARCHIVOS')">
+                  📥 Descargar Registro de Archivos
+                </button>
+                <button class="btn btn-success" onclick="downloadReport('DASHBOARD_CUMPLIMIENTO')">
+                  📥 Descargar Dashboard de Cumplimiento
+                </button>
+                <button class="btn btn-success" onclick="downloadReport('AUDITORIA_EVENTOS')">
+                  📥 Descargar Auditoría
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div id="modal-periodo" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Crear Nuevo Periodo</h3>
+          <button class="btn-close" onclick="closeModal('modal-periodo')">×</button>
+        </div>
+        <div class="form-stack">
+          <div class="form-group">
+            <label for="input-periodo">Código del Periodo (ej: 2025-1P, 2025-2P)</label>
+            <input type="text" id="input-periodo" placeholder="2025-1P" />
+          </div>
+          <div class="form-group">
+            <label>
+              <input type="checkbox" id="copy-estructura" />
+              Copiar estructura de periodo anterior
+            </label>
+          </div>
+        </div>
+        <div class="action-buttons" style="margin-top: 24px;">
+          <button class="btn btn-primary" onclick="submitPeriodo()">Crear Periodo</button>
+          <button class="btn btn-secondary" onclick="closeModal('modal-periodo')">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-carrera" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Crear Nueva Carrera</h3>
+          <button class="btn-close" onclick="closeModal('modal-carrera')">×</button>
+        </div>
+        <div class="form-stack">
+          <div class="form-group">
+            <label for="input-carrera">Nombre de la Carrera</label>
+            <input type="text" id="input-carrera" placeholder="Ingeniería en Software" />
+          </div>
+          <div class="form-group">
+            <label for="input-coordinador">Coordinador (opcional)</label>
+            <input type="text" id="input-coordinador" placeholder="Nombre del coordinador" />
+          </div>
+        </div>
+        <div class="action-buttons" style="margin-top: 24px;">
+          <button class="btn btn-primary" onclick="submitCarrera()">Crear Carrera</button>
+          <button class="btn btn-secondary" onclick="closeModal('modal-carrera')">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-usuario" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Crear Nuevo Usuario</h3>
+          <button class="btn-close" onclick="closeModal('modal-usuario')">×</button>
+        </div>
+        <div class="form-stack">
+          <div class="form-group">
+            <label for="input-nombre">Nombre Completo</label>
+            <input type="text" id="input-nombre" placeholder="Juan Pérez" />
+          </div>
+          <div class="form-group">
+            <label for="input-correo">Correo Electrónico</label>
+            <input type="email" id="input-correo" placeholder="juan.perez@institucion.edu" />
+          </div>
+          <div class="form-group">
+            <label for="input-password">Contraseña</label>
+            <input type="password" id="input-password" placeholder="Contraseña temporal" />
+          </div>
+          <div class="form-group">
+            <label for="input-rol">Rol</label>
+            <select id="input-rol">
+              <option value="DOCENTE">Docente</option>
+              <option value="ADMIN_CARRERA">Coordinador de Carrera</option>
+              <option value="SUPERADMIN">Superadministrador</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="input-carrera-usuario">Carrera</label>
+            <select id="input-carrera-usuario">
+              <option value="">Seleccione una carrera</option>
+            </select>
+          </div>
+        </div>
+        <div class="action-buttons" style="margin-top: 24px;">
+          <button class="btn btn-primary" onclick="submitUsuario()">Crear Usuario</button>
+          <button class="btn btn-secondary" onclick="closeModal('modal-usuario')">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-upload" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title" id="upload-modal-title">Subir Documento</h3>
+          <button class="btn-close" onclick="closeModal('modal-upload')">×</button>
+        </div>
+
+        <div id="upload-area" class="upload-area" onclick="document.getElementById('docente-file-input').click()">
+          <div class="upload-icon">📤</div>
+          <div class="upload-text">Haga clic o arrastre el archivo aquí</div>
+          <div class="upload-hint">Formatos soportados: PDF, DOC, DOCX, XLS, XLSX (Máx. 25MB)</div>
+        </div>
+
+        <input id="docente-file-input" type="file" style="display:none" accept=".pdf,.doc,.docx,.xls,.xlsx" />
+
+        <div id="file-preview-container" class="hidden"></div>
+
+        <div class="action-buttons" style="margin-top: 24px;">
+          <button class="btn btn-primary" id="btn-upload-file" onclick="confirmUpload()" disabled>
+            📤 Subir Documento
+          </button>
+          <button class="btn btn-secondary" onclick="closeModal('modal-upload')">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-capacitacion" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">🎓 Registrar Capacitación Docente</h3>
+          <button class="btn-close" onclick="closeModal('modal-capacitacion')">×</button>
+        </div>
+        <div class="form-stack">
+          <div class="form-group">
+            <label for="cap-nombre">Nombre del certificado</label>
+            <input type="text" id="cap-nombre" placeholder="Diplomado en ..." />
+          </div>
+          <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+            <div class="form-group">
+              <label for="cap-fecha">Fecha del certificado</label>
+              <input type="date" id="cap-fecha" />
+            </div>
+            <div class="form-group">
+              <label for="cap-horas">Horas</label>
+              <input type="number" id="cap-horas" min="1" placeholder="40" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="cap-lugar">Lugar</label>
+            <input type="text" id="cap-lugar" placeholder="Quito" />
+          </div>
+          <div class="form-group">
+            <label for="cap-entidad">Entidad</label>
+            <input type="text" id="cap-entidad" placeholder="Universidad / Institución" />
+          </div>
+          <div class="form-group">
+            <label for="cap-file">Certificado (PDF/imagen)</label>
+            <input id="cap-file" type="file" accept=".pdf,image/*" />
+          </div>
+        </div>
+        <div class="action-buttons" style="margin-top: 20px;">
+          <button class="btn btn-primary" onclick="submitCapacitacion()">📤 Guardar y subir certificado</button>
+          <button class="btn btn-secondary" onclick="closeModal('modal-capacitacion')">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let currentUser = null;
+      let selectedFile = null;
+      let currentUploadData = null;
+      let lastDocenteRequisitos = [];
+      let lastDocenteHeader = null;
+      let adminPeriodoSeleccionado = '';
+
+      function handleLogin() {
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value.trim();
+        const message = document.getElementById('login-message');
+        message.textContent = '';
+        google.script.run
+          .withSuccessHandler((response) => {
+            if (!response.success) {
+              message.textContent = response.message;
+              message.className = 'alert alert-error';
+              return;
+            }
+            currentUser = response.user;
+            startApp();
+          })
+          .loginUser(email, password);
+      }
+
+      function normalizeRole(role) {
+        const normalized = String(role || '').trim().toUpperCase();
+        if (['ADMIN', 'COORDINADOR', 'COORDINADOR_CARRERA', 'ADMINISTRADOR'].includes(normalized)) {
+          return 'ADMIN_CARRERA';
+        }
+        if (['SUPER_ADMIN', 'SUPER-ADMIN', 'SUPERADMINISTRADOR'].includes(normalized)) {
+          return 'SUPERADMIN';
+        }
+        return normalized || 'DOCENTE';
+      }
+
+      function startApp() {
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('app-container').classList.add('active');
+        document.getElementById('top-user').textContent = currentUser.nombre;
+        const normalizedRole = normalizeRole(currentUser.rol);
+        currentUser.rol = normalizedRole;
+        document.getElementById('top-role').textContent = normalizedRole;
+        document.getElementById('sidebar-role').textContent = normalizedRole;
+        document.getElementById('breadcrumb-role').textContent = normalizedRole;
+        document.getElementById('user-avatar').textContent = currentUser.nombre.slice(0, 2).toUpperCase();
+
+        const sectionsByRole = {
+          DOCENTE: ['docente'],
+          ADMIN_CARRERA: ['dashboard', 'admin', 'superadmin'],
+          SUPERADMIN: ['dashboard', 'admin', 'superadmin'],
+        };
+        const sections = sectionsByRole[currentUser.rol] || ['dashboard'];
+        toggleNavByRole(sections);
+        loadDashboardPeriodos();
+
+        if (currentUser.rol === 'DOCENTE') {
+          showSection('docente');
+          loadDocentePeriodos();
+        } else if (currentUser.rol === 'ADMIN_CARRERA') {
+          showSection('admin');
+          loadAdminSelectors();
+          loadAdminData();
+        } else if (currentUser.rol === 'SUPERADMIN') {
+          showSection('dashboard');
+          loadSuperadminData();
+        } else {
+          showSection('dashboard');
+        }
+      }
+
+      function toggleRecovery(show) {
+        document.getElementById('recovery-section').classList.toggle('hidden', !show);
+      }
+
+      function sendRecoveryCode() {
+        const email = document.getElementById('recovery-email').value.trim();
+        const message = document.getElementById('recovery-message');
+        message.textContent = '';
+        google.script.run
+          .withSuccessHandler((response) => {
+            message.textContent = response.success ? 'Código enviado al correo.' : response.message;
+            message.className = response.success ? 'alert alert-success' : 'alert alert-error';
+          })
+          .requestPasswordReset(email);
+      }
+
+      function confirmRecovery() {
+        const email = document.getElementById('recovery-email').value.trim();
+        const code = document.getElementById('recovery-code').value.trim();
+        const newPass = document.getElementById('recovery-pass').value.trim();
+        const message = document.getElementById('recovery-message');
+        message.textContent = '';
+        google.script.run
+          .withSuccessHandler((response) => {
+            message.textContent = response.success ? 'Contraseña actualizada.' : response.message;
+            message.className = response.success ? 'alert alert-success' : 'alert alert-error';
+          })
+          .confirmPasswordReset(email, code, newPass);
+      }
+
+      function showSection(sectionId, element) {
+        ['dashboard', 'docente', 'admin', 'superadmin'].forEach((section) => {
+          document.getElementById(section).classList.toggle('hidden', section !== sectionId);
+        });
+        const pageTitle = sectionId === 'superadmin'
+          ? 'Panel de Administración'
+          : sectionId === 'admin'
+            ? 'Panel de Coordinación'
+            : sectionId === 'docente'
+              ? 'Panel Docente'
+              : 'Dashboard';
+        document.getElementById('page-title').textContent = pageTitle;
+        document.getElementById('breadcrumb-page').textContent = pageTitle;
+        document.querySelectorAll('.nav-item').forEach((item) => item.classList.remove('active'));
+        const target = element || document.querySelector(`[data-section="${sectionId}"]`);
+        if (target) target.classList.add('active');
+        if (sectionId === 'dashboard') {
+          loadSuperadminDashboard();
+        }
+      }
+
+      function toggleNavByRole(allowedSections) {
+        document.querySelectorAll('.nav-item').forEach((item) => {
+          const section = item.dataset.section;
+          item.classList.toggle('hidden', !allowedSections.includes(section));
+        });
+      }
+
+      function logout() {
+        currentUser = null;
+        document.getElementById('app-container').classList.remove('active');
+        document.getElementById('login-screen').classList.remove('hidden');
+      }
+
+      function handleDocentePeriodoChange() {
+        const select = document.getElementById('docente-periodo');
+        const periodo = select ? String(select.value || '').trim() : '';
+        if (!periodo) {
+          resetDocentePanelForPeriodo();
+          return;
+        }
+        loadDocenteData();
+      }
+
+      function loadDocenteData() {
+        const periodo = String(document.getElementById('docente-periodo')?.value || '').trim();
+        if (!periodo) {
+          resetDocentePanelForPeriodo();
+          return;
+        }
+        google.script.run
+          .withSuccessHandler((response) => {
+            if (!response.success) {
+              alert('⚠️ ' + (response.message || 'No se pudo cargar la información del docente.'));
+              return;
+            }
+            lastDocenteRequisitos = response.requisitos || [];
+            lastDocenteHeader = response.header || null;
+            document.getElementById('docente-nombre-stat').textContent = response.header.nombre;
+            document.getElementById('docente-carrera-stat').textContent = response.header.carrera;
+            document.getElementById('docente-materias-count').textContent = response.materias.length;
+            const pendientes = response.requisitos.filter((req) => req.estado === 'PENDIENTE').length;
+            document.getElementById('docente-docs-pendientes').textContent = pendientes;
+            renderDocenteMaterias(response.materias);
+            renderDocenteDocumentos(response.requisitos, response.header);
+            loadHistorialDocente(currentUser.correo, periodo);
+          })
+          .withFailureHandler((error) => {
+            alert('❌ Error al cargar el panel docente: ' + error.message);
+          })
+          .getDocentePanelData(currentUser.correo, periodo);
+      }
+
+      function resetDocentePanelForPeriodo() {
+        document.getElementById('docente-nombre-stat').textContent = currentUser?.nombre || '-';
+        document.getElementById('docente-carrera-stat').textContent = currentUser?.carrera || '-';
+        document.getElementById('docente-materias-count').textContent = '0';
+        document.getElementById('docente-docs-pendientes').textContent = '0';
+        document.querySelector('#docente-materias tbody').innerHTML =
+          '<tr><td colspan="5" class="empty-state"><div class="empty-state-icon">📅</div><div>Seleccione un periodo para visualizar sus asignaturas.</div></td></tr>';
+        document.getElementById('docente-documentos-list').innerHTML =
+          '<div class="empty-state"><div class="empty-state-icon">📄</div><div>Seleccione un periodo para cargar sus tareas pendientes.</div></div>';
+        document.getElementById('docente-generales-list').innerHTML =
+          '<div class="empty-state"><div class="empty-state-icon">🎯</div><div>Seleccione un periodo para ver tareas generales.</div></div>';
+        document.querySelector('#docente-capacitaciones tbody').innerHTML =
+          '<tr><td colspan="7" class="empty-state"><div class="empty-state-icon">🎓</div><div>Seleccione un periodo para ver sus capacitaciones.</div></td></tr>';
+        document.querySelector('#docente-historial tbody').innerHTML =
+          '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">📁</div><div>Seleccione un periodo para ver su historial.</div></td></tr>';
+      }
+
+      function loadDocentePeriodos() {
+        google.script.run
+          .withSuccessHandler((periodos) => {
+            const select = document.getElementById('docente-periodo');
+            select.innerHTML = '';
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = 'Seleccione un periodo';
+            placeholder.selected = true;
+            select.appendChild(placeholder);
+            periodos.forEach((periodo) => {
+              const option = document.createElement('option');
+              option.value = periodo;
+              option.textContent = periodo;
+              select.appendChild(option);
+            });
+            select.value = '';
+            select.onchange = handleDocentePeriodoChange;
+            resetDocentePanelForPeriodo();
+            if (String(select.value || '').trim()) {
+              loadDocenteData();
+            }
+          })
+          .withFailureHandler((error) => {
+            alert('❌ Error al cargar periodos: ' + error.message);
+          })
+          .getPeriodos();
+      }
+
+      function renderDocenteMaterias(materias) {
+        const tbody = document.querySelector('#docente-materias tbody');
+        tbody.innerHTML = '';
+        if (materias.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="empty-state"><div class="empty-state-icon">📚</div><div>No tiene materias asignadas. Revise también sus tareas generales del periodo.</div></td></tr>';
+          return;
+        }
+        materias.forEach((materia) => {
+          const docsRequeridos = lastDocenteRequisitos.filter(
+            (req) => req.materia === materia.materia,
+          ).length;
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${materia.carrera}</td>
+            <td>${materia.nivel}</td>
+            <td><strong>${materia.materia}</strong></td>
+            <td>${materia.periodo}</td>
+            <td><span class="badge">📄 ${docsRequeridos} documentos</span></td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+
+      function renderDocenteDocumentos(requisitos, header) {
+        const container = document.getElementById('docente-documentos-list');
+        const seccionGenerales = document.getElementById('docente-tareas-generales');
+        const listaGenerales = document.getElementById('docente-generales-list');
+        container.innerHTML = '';
+        listaGenerales.innerHTML = '';
+
+        const generales = requisitos.filter((req) => req.materia === 'GENERAL');
+        const porMateria = requisitos.filter((req) => req.materia !== 'GENERAL');
+
+        seccionGenerales.style.display = 'block';
+        if (generales.length > 0) {
+          listaGenerales.innerHTML = generales
+            .map((req) => renderDocenteDocumentoItem(req, header, true))
+            .join('');
+        } else {
+          listaGenerales.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🎯</div><div>No hay tareas generales asignadas para este periodo.</div></div>';
+        }
+
+        if (porMateria.length === 0) {
+          container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✅</div><div>No hay documentos pendientes por materia</div></div>';
+          return;
+        }
+
+        const porMateriaAgrupado = porMateria.reduce((acc, req) => {
+          acc[req.materia] = acc[req.materia] || [];
+          acc[req.materia].push(req);
+          return acc;
+        }, {});
+
+        container.innerHTML = Object.entries(porMateriaAgrupado)
+          .map(([materia, docs]) => `
+            <div style="margin-bottom: 20px;">
+              <h4 style="font-size: 16px; margin-bottom: 12px; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+                <span>📚</span> ${materia}
+              </h4>
+              ${docs.map((req) => renderDocenteDocumentoItem(req, header, false)).join('')}
+            </div>
+          `)
+          .join('');
+      }
+
+      function renderDocenteDocumentoItem(req, header, isGeneral) {
+        const statusClass = `status-${req.estado.replace(' ', '-')}`;
+        const statusIcon = req.estado === 'APROBADO' ? '✓' : req.estado === 'EN REVISION' ? '⏱' : req.estado === 'RECHAZADO' ? '✗' : '📄';
+        const materiaLabel = isGeneral ? 'Requisito general' : `Materia: ${req.materia}`;
+        const carrera = header && header.carrera ? header.carrera : '';
+        return `
+          <div class="select-list-item">
+            <div class="select-list-item-content">
+              <div class="select-list-item-icon">${isGeneral ? '🎯' : '📄'}</div>
+              <div class="select-list-item-text">
+                <div class="select-list-item-title">${req.documento}</div>
+                <div class="select-list-item-subtitle">
+                  ${materiaLabel} ${req.fechaLimite ? '| Fecha límite: ' + req.fechaLimite : 'Sin fecha límite'}
+                </div>
+              </div>
+            </div>
+            <div class="select-list-item-action">
+              <span class="status ${statusClass}">${statusIcon} ${req.estado}</span>
+              ${req.estado === 'PENDIENTE' || req.estado === 'RECHAZADO' ? `
+                <button class="btn btn-primary btn-sm" onclick="openUploadModal('${req.materia}','${req.documento}','${req.periodo}','${carrera}')">
+                  📤 Subir
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      function parseCapacitacionMeta(observacion) {
+        const base = {
+          nombreCertificado: '-',
+          horas: '-',
+          entidad: '-',
+          lugar: '-',
+        };
+        const parts = String(observacion || '').split('|').map((item) => item.trim());
+        parts.forEach((part) => {
+          if (part.startsWith('Certificado:')) base.nombreCertificado = part.replace('Certificado:', '').trim() || '-';
+          if (part.startsWith('Horas:')) base.horas = part.replace('Horas:', '').trim() || '-';
+          if (part.startsWith('Entidad:')) base.entidad = part.replace('Entidad:', '').trim() || '-';
+          if (part.startsWith('Lugar:')) base.lugar = part.replace('Lugar:', '').trim() || '-';
+        });
+        return base;
+      }
+
+      function renderCapacitacionesDocente(docs) {
+        const tbody = document.querySelector('#docente-capacitaciones tbody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        const capacitaciones = (docs || []).filter(
+          (doc) => String(doc.documento || '').trim() === 'Certificado de Capacitación Docente',
+        );
+        if (capacitaciones.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><div class="empty-state-icon">🎓</div><div>No hay capacitaciones registradas aún</div></td></tr>';
+          return;
+        }
+        capacitaciones.forEach((doc) => {
+          const tr = document.createElement('tr');
+          const meta = parseCapacitacionMeta(doc.observacion);
+          const fecha = new Date(doc.fecha);
+          const fechaStr = Number.isNaN(fecha.getTime())
+            ? doc.fecha
+            : fecha.toLocaleDateString('es-EC', { year: 'numeric', month: '2-digit', day: '2-digit' });
+          const statusIcon = doc.estado === 'APROBADO'
+            ? '✓'
+            : doc.estado === 'EN REVISION'
+              ? '⏱'
+              : doc.estado === 'RECHAZADO' ? '✗' : '📄';
+          tr.innerHTML = `
+            <td>${fechaStr}</td>
+            <td>${meta.nombreCertificado}</td>
+            <td>${meta.horas}</td>
+            <td>${meta.entidad}</td>
+            <td>${meta.lugar}</td>
+            <td><span class="status status-${doc.estado.replace(' ', '-')}">${statusIcon} ${doc.estado}</span></td>
+            <td><a href="${doc.link}" target="_blank" style="color: var(--primary);">Ver certificado</a></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function loadHistorialDocente(correo, periodo) {
+        google.script.run
+          .withSuccessHandler((docs) => {
+            const tbody = document.querySelector('#docente-historial tbody');
+            tbody.innerHTML = '';
+            renderCapacitacionesDocente(docs);
+            if (docs.length === 0) {
+              tbody.innerHTML = `<tr><td colspan="6" class="empty-state">
+                <div class="empty-state-icon">📁</div>
+                <div>No hay documentos subidos aún</div>
+              </td></tr>`;
+              return;
+            }
+            docs.forEach((doc) => {
+              const tr = document.createElement('tr');
+              const statusIcon = doc.estado === 'APROBADO'
+                ? '✓'
+                : doc.estado === 'EN REVISION'
+                  ? '⏱'
+                  : doc.estado === 'RECHAZADO' ? '✗' : '📄';
+              const fecha = new Date(doc.fecha);
+              const fechaStr = Number.isNaN(fecha.getTime())
+                ? doc.fecha
+                : fecha.toLocaleDateString('es-EC', { year: 'numeric', month: '2-digit', day: '2-digit' });
+              tr.innerHTML = `
+                <td>${fechaStr}</td>
+                <td>${doc.materia}</td>
+                <td>${doc.documento}</td>
+                <td><span class="status status-${doc.estado.replace(' ', '-')}">${statusIcon} ${doc.estado}</span></td>
+                <td style="max-width: 300px;">${doc.observacion || '-'}</td>
+                <td><a href="${doc.link}" target="_blank" style="color: var(--primary);">Ver archivo</a></td>
+              `;
+              tbody.appendChild(tr);
+            });
+          })
+          .getHistorialDocente(correo, periodo);
+      }
+
+      function openCapacitacionModal() {
+        document.getElementById('modal-capacitacion').classList.add('active');
+      }
+
+      function submitCapacitacion() {
+        const nombreCertificado = document.getElementById('cap-nombre').value.trim();
+        const fechaCertificado = document.getElementById('cap-fecha').value;
+        const horas = document.getElementById('cap-horas').value;
+        const lugar = document.getElementById('cap-lugar').value.trim();
+        const entidad = document.getElementById('cap-entidad').value.trim();
+        const file = document.getElementById('cap-file').files[0];
+        if (!nombreCertificado || !fechaCertificado || !horas || !file) {
+          alert('⚠️ Complete nombre, fecha, horas y adjunte el certificado.');
+          return;
+        }
+        const periodo = document.getElementById('docente-periodo')?.value || (lastDocenteHeader?.periodo || '');
+        const reader = new FileReader();
+        reader.onload = () => {
+          const base64 = reader.result.split(',')[1];
+          google.script.run
+            .withSuccessHandler((response) => {
+              if (!response.success) {
+                alert('❌ ' + (response.message || 'No se pudo registrar la capacitación.'));
+                return;
+              }
+              alert('✓ Capacitación registrada correctamente.');
+              closeModal('modal-capacitacion');
+              document.getElementById('cap-nombre').value = '';
+              document.getElementById('cap-fecha').value = '';
+              document.getElementById('cap-horas').value = '';
+              document.getElementById('cap-lugar').value = '';
+              document.getElementById('cap-entidad').value = '';
+              document.getElementById('cap-file').value = '';
+              loadDocenteData();
+            })
+            .withFailureHandler((error) => {
+              alert('❌ Error: ' + error.message);
+            })
+            .uploadCapacitacionDocente({
+              docente: currentUser.nombre,
+              correo: currentUser.correo,
+              carrera: lastDocenteHeader?.carrera || currentUser.carrera,
+              periodo,
+              fileName: file.name,
+              mimeType: file.type,
+              fileContent: base64,
+              nombreCertificado,
+              fechaCertificado,
+              lugar,
+              horas,
+              entidad,
+            });
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function openFirstPendingUpload() {
+        if (!lastDocenteRequisitos.length || !lastDocenteHeader) {
+          alert('No hay documentos pendientes para cargar.');
+          return;
+        }
+        const req = lastDocenteRequisitos[0];
+        openUploadModal(req.materia, req.documento, req.periodo, lastDocenteHeader.carrera);
+      }
+
+      function openUploadModal(materia, documento, periodo, carrera) {
+        currentUploadData = { materia, documento, periodo, carrera };
+        document.getElementById('upload-modal-title').textContent = `Subir: ${documento}`;
+        document.getElementById('modal-upload').classList.add('active');
+        resetUploadModal();
+      }
+
+      function resetUploadModal() {
+        selectedFile = null;
+        document.getElementById('file-preview-container').innerHTML = '';
+        document.getElementById('file-preview-container').classList.add('hidden');
+        document.getElementById('btn-upload-file').disabled = true;
+        document.getElementById('docente-file-input').value = '';
+      }
+
+      document.getElementById('docente-file-input').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+          handleFileSelect(file);
+        }
+      });
+
+      function handleFileSelect(file) {
+        const maxSize = 25 * 1024 * 1024;
+        if (file.size > maxSize) {
+          alert('⚠️ El archivo es demasiado grande. El tamaño máximo es 25MB.');
+          return;
+        }
+
+        selectedFile = file;
+        const container = document.getElementById('file-preview-container');
+        container.innerHTML = `
+          <div class="file-preview">
+            <div class="file-preview-icon">📄</div>
+            <div class="file-preview-info">
+              <div class="file-preview-name">${file.name}</div>
+              <div class="file-preview-size">${(file.size / 1024 / 1024).toFixed(2)} MB</div>
+            </div>
+            <button class="btn btn-danger btn-sm btn-icon" onclick="resetUploadModal()">×</button>
+          </div>
+        `;
+        container.classList.remove('hidden');
+        document.getElementById('btn-upload-file').disabled = false;
+      }
+
+      function confirmUpload() {
+        if (!selectedFile || !currentUploadData) return;
+
+        document.getElementById('btn-upload-file').disabled = true;
+        document.getElementById('btn-upload-file').textContent = '⏳ Subiendo...';
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          const base64 = reader.result.split(',')[1];
+          google.script.run
+            .withSuccessHandler((response) => {
+              if (!response.success) {
+                alert('❌ ' + (response.message || 'No se pudo subir el archivo.'));
+                document.getElementById('btn-upload-file').disabled = false;
+                document.getElementById('btn-upload-file').textContent = '📤 Subir Documento';
+                return;
+              }
+              alert('✓ Archivo enviado correctamente. Estado: En revisión.');
+              closeModal('modal-upload');
+              loadDocenteData();
+            })
+            .withFailureHandler((error) => {
+              alert('❌ Error: ' + error.message);
+              document.getElementById('btn-upload-file').disabled = false;
+              document.getElementById('btn-upload-file').textContent = '📤 Subir Documento';
+            })
+            .uploadEvidence({
+              docente: currentUser.nombre,
+              correo: currentUser.correo,
+              carrera: currentUploadData.carrera,
+              materia: currentUploadData.materia,
+              documento: currentUploadData.documento,
+              periodo: currentUploadData.periodo,
+              fileName: selectedFile.name,
+              mimeType: selectedFile.type,
+              fileContent: base64,
+            });
+        };
+        reader.readAsDataURL(selectedFile);
+      }
+
+      function loadAdminData() {
+        if (!currentUser || currentUser.rol !== 'ADMIN_CARRERA') return;
+
+        const periodoSeleccionado = document.getElementById('admin-periodo-seguimiento')?.value || '';
+        adminPeriodoSeleccionado = periodoSeleccionado;
+        google.script.run
+          .withSuccessHandler((data) => {
+            document.getElementById('stat-total').textContent = data.stats.total;
+            document.getElementById('stat-subidos').textContent = data.stats.subidos;
+            document.getElementById('stat-pendientes').textContent = data.stats.pendientes;
+            document.getElementById('stat-cumplimiento').textContent = data.stats.cumplimiento + '%';
+            document.getElementById('stat-capacitaciones').textContent = data.stats.capacitaciones || 0;
+
+            const tbody = document.querySelector('#admin-seguimiento tbody');
+            tbody.innerHTML = '';
+            if (data.rows.length === 0) {
+              tbody.innerHTML = '<tr><td colspan="5" class="empty-state"><div class="empty-state-icon">👥</div><div>No hay datos de seguimiento</div></td></tr>';
+              return;
+            }
+            data.rows.forEach((row) => {
+              const tr = document.createElement('tr');
+              tr.innerHTML = `
+                <td>${row.docente}</td>
+                <td>${row.total}</td>
+                <td>${row.subidos}</td>
+                <td>${row.pendientes}</td>
+                <td><strong>${row.cumplimiento}%</strong></td>
+              `;
+              tbody.appendChild(tr);
+            });
+          })
+          .getAdminDashboardData(currentUser.carrera, periodoSeleccionado);
+
+        loadAdminDocentesPorCarrera();
+      }
+
+      function loadAdminSelectors() {
+        google.script.run
+          .withSuccessHandler((periodos) => {
+            const select = document.getElementById('admin-periodo');
+            select.innerHTML = '<option value="">Seleccione un periodo</option>';
+            periodos.forEach(periodo => {
+              const option = document.createElement('option');
+              option.value = periodo;
+              option.textContent = periodo;
+              select.appendChild(option);
+            });
+
+            select.onchange = () => {
+              loadMateriasByCarrera();
+              loadAdminAsignaciones();
+              loadAdminData();
+            };
+            if (periodos.length > 0) {
+              select.value = periodos[0];
+              loadMateriasByCarrera();
+              loadAdminAsignaciones();
+            }
+
+            const seguimiento = document.getElementById('admin-periodo-seguimiento');
+            seguimiento.innerHTML = '<option value="">Todos</option>';
+            periodos.forEach((periodo) => {
+              const option = document.createElement('option');
+              option.value = periodo;
+              option.textContent = periodo;
+              seguimiento.appendChild(option);
+            });
+            seguimiento.onchange = () => {
+              loadAdminData();
+            };
+            if (periodos.length > 0) {
+              seguimiento.value = periodos[0];
+              loadAdminData();
+            }
+          })
+          .getPeriodos();
+      }
+
+      function loadAdminDocentesPorCarrera() {
+        const periodo = document.getElementById('admin-periodo-seguimiento')?.value || '';
+        google.script.run
+          .withSuccessHandler((docentes) => {
+            const tbody = document.querySelector('#admin-docentes-carrera tbody');
+            tbody.innerHTML = '';
+            if (!docentes.length) {
+              tbody.innerHTML = '<tr><td colspan="3" class="empty-state"><div class="empty-state-icon">👥</div><div>No hay docentes registrados</div></td></tr>';
+              return;
+            }
+            docentes.forEach((docente) => {
+              const tr = document.createElement('tr');
+              tr.innerHTML = `
+                <td>${docente.nombre}</td>
+                <td>${docente.correo}</td>
+                <td>${docente.materias}</td>
+              `;
+              tbody.appendChild(tr);
+            });
+          })
+          .getDocentesPorCarrera(currentUser.carrera, periodo);
+      }
+
+      function loadMateriasByCarrera() {
+        const periodo = document.getElementById('admin-periodo').value;
+        if (!periodo) return;
+
+        google.script.run
+          .withSuccessHandler((materias) => {
+            const select = document.getElementById('admin-materia');
+            select.innerHTML = '';
+            const optionGeneral = document.createElement('option');
+            optionGeneral.value = 'GENERAL';
+            optionGeneral.textContent = '📌 GENERAL (Tarea Institucional)';
+            optionGeneral.style.fontWeight = 'bold';
+            optionGeneral.style.background = '#fef3c7';
+            select.appendChild(optionGeneral);
+            const separator = document.createElement('option');
+            separator.disabled = true;
+            separator.textContent = '──────────────────';
+            select.appendChild(separator);
+            materias.forEach((materia) => {
+              if (materia !== 'GENERAL') {
+                const option = document.createElement('option');
+                option.value = materia;
+                option.textContent = materia;
+                select.appendChild(option);
+              }
+            });
+          })
+          .getMateriasByCarrera(currentUser.carrera, periodo);
+      }
+
+      function loadAdminAsignaciones() {
+        const periodo = document.getElementById('admin-periodo')?.value;
+        if (!periodo) {
+          const tbody = document.querySelector('#admin-asignaciones tbody');
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">📋</div><div>Seleccione un periodo</div></td></tr>';
+          return;
+        }
+
+        google.script.run
+          .withSuccessHandler((requisitos) => {
+            const tbody = document.querySelector('#admin-asignaciones tbody');
+            tbody.innerHTML = '';
+
+            if (requisitos.length === 0) {
+              tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">📋</div><div>No hay asignaciones para este periodo</div></td></tr>';
+              return;
+            }
+
+            requisitos.forEach((req) => {
+              const tr = document.createElement('tr');
+              const estadoClass = req.estado === 'ACTIVO' ? 'status-ACTIVO' : 'status-PENDIENTE';
+              tr.innerHTML = `
+                <td>${req.periodo}</td>
+                <td>${req.carrera}</td>
+                <td>${req.materia}</td>
+                <td>${req.documento}</td>
+                <td>${req.fechaLimite || '-'}</td>
+                <td><span class="status ${estadoClass}">${req.estado}</span></td>
+              `;
+              tbody.appendChild(tr);
+            });
+          })
+          .getRequisitosByCarreraPeriodo(currentUser.carrera, periodo);
+      }
+
+      function saveAdminRequisitos() {
+        const periodo = document.getElementById('admin-periodo').value;
+        const materia = document.getElementById('admin-materia').value;
+        const fechaLimite = document.getElementById('admin-fecha-limite').value;
+
+        if (!periodo) {
+          alert('⚠️ Debe seleccionar un periodo');
+          return;
+        }
+
+        const checkboxes = document.querySelectorAll('#admin-documentos-select input[type="checkbox"]:checked');
+        const documentos = Array.from(checkboxes).map(cb => cb.value);
+
+        if (documentos.length === 0) {
+          alert('⚠️ Seleccione al menos un documento');
+          return;
+        }
+
+        let saved = 0;
+        documentos.forEach(documento => {
+          google.script.run
+            .withSuccessHandler(() => {
+              saved++;
+              if (saved === documentos.length) {
+                alert('✓ Requisitos guardados correctamente');
+                loadAdminAsignaciones();
+                checkboxes.forEach(cb => cb.checked = false);
+                document.getElementById('admin-fecha-limite').value = '';
+              }
+            })
+            .saveRequisito(currentUser.carrera, materia, documento, fechaLimite, periodo, 'ACTIVO');
+        });
+      }
+
+      function assignAdminTasks() {
+        const periodo = document.getElementById('admin-periodo').value;
+        const materia = document.getElementById('admin-materia').value;
+        const fechaLimite = document.getElementById('admin-fecha-limite').value;
+        if (!periodo) {
+          alert('⚠️ Debe seleccionar un periodo');
+          return;
+        }
+        const checkboxes = document.querySelectorAll('#admin-documentos-select input[type="checkbox"]:checked');
+        const documentos = Array.from(checkboxes).map((cb) => cb.value);
+        if (documentos.length === 0) {
+          alert('⚠️ Seleccione al menos un documento');
+          return;
+        }
+        google.script.run
+          .withSuccessHandler((result) => {
+            alert(`✓ Tareas asignadas a docentes (${result.created} tareas en ${result.docentes} docentes)`);
+            loadAdminAsignaciones();
+          })
+          .withFailureHandler((error) => {
+            alert('❌ Error al asignar tareas: ' + error.message);
+          })
+          .assignTasksToDocentes(currentUser.carrera, periodo, materia, documentos, fechaLimite, currentUser.correo);
+      }
+
+      function loadSuperadminData() {
+        loadSuperadminDashboard();
+        loadPeriodosList();
+        loadCarrerasList();
+        loadCarrerasForUsuario();
+        loadSuperadminRequisitosSelectors();
+        loadUsuariosList();
+      }
+
+      function loadUsuariosList() {
+        google.script.run
+          .withSuccessHandler((usuarios) => {
+            const tbody = document.querySelector('#superadmin-usuarios tbody');
+            tbody.innerHTML = '';
+            if (!usuarios.length) {
+              tbody.innerHTML = '<tr><td colspan="5" class="empty-state"><div class="empty-state-icon">👥</div><div>No hay usuarios registrados</div></td></tr>';
+              return;
+            }
+            usuarios.forEach((user) => {
+              const tr = document.createElement('tr');
+              tr.innerHTML = `
+                <td>${user.nombre}</td>
+                <td>${user.correo}</td>
+                <td>${user.rol}</td>
+                <td>${user.carrera || '-'}</td>
+                <td>${user.estado}</td>
+              `;
+              tbody.appendChild(tr);
+            });
+          })
+          .getUsuariosList();
+      }
+
+      function loadSuperadminDashboard() {
+        const periodo = document.getElementById('dashboard-periodo')?.value || '';
+        google.script.run
+          .withSuccessHandler((rows) => {
+            const tbody = document.querySelector('#superadmin-dashboard tbody');
+            tbody.innerHTML = '';
+
+            if (rows.length === 0) {
+              tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><div class="empty-state-icon">📊</div><div>No hay datos de cumplimiento</div></td></tr>';
+
+              document.getElementById('super-total-carreras').textContent = '0';
+              document.getElementById('super-total-docentes').textContent = '0';
+              document.getElementById('super-total-docs').textContent = '0';
+              document.getElementById('super-cumplimiento-global').textContent = '0%';
+              return;
+            }
+
+            const carreras = new Set();
+            const docentes = new Set();
+            let totalDocs = 0;
+            let totalSubidos = 0;
+
+            rows.forEach((row) => {
+              carreras.add(row.carrera);
+              docentes.add(row.docente);
+              totalDocs += row.total || 0;
+              totalSubidos += row.subidos || 0;
+
+              const tr = document.createElement('tr');
+              tr.innerHTML = `
+                <td>${row.carrera}</td>
+                <td>${row.docente}</td>
+                <td>${row.total}</td>
+                <td>${row.subidos}</td>
+                <td>${row.pendientes}</td>
+                <td><strong>${row.cumplimiento}%</strong></td>
+                <td>${row.periodo}</td>
+              `;
+              tbody.appendChild(tr);
+            });
+
+            const cumplimientoGlobal = totalDocs > 0 ? Math.round((totalSubidos / totalDocs) * 100) : 0;
+            document.getElementById('super-total-carreras').textContent = carreras.size;
+            document.getElementById('super-total-docentes').textContent = docentes.size;
+            document.getElementById('super-total-docs').textContent = totalDocs;
+            document.getElementById('super-cumplimiento-global').textContent = cumplimientoGlobal + '%';
+          })
+          .getSuperadminDashboardData(periodo);
+      }
+
+      function loadDashboardPeriodos() {
+        google.script.run
+          .withSuccessHandler((periodos) => {
+            const select = document.getElementById('dashboard-periodo');
+            select.innerHTML = '<option value="">Todos</option>';
+            periodos.forEach((periodo) => {
+              const option = document.createElement('option');
+              option.value = periodo;
+              option.textContent = periodo;
+              select.appendChild(option);
+            });
+            select.onchange = () => {
+              loadSuperadminDashboard();
+            };
+            if (periodos.length > 0) {
+              select.value = periodos[0];
+              loadSuperadminDashboard();
+            }
+          })
+          .getPeriodos();
+      }
+
+      function loadPeriodosList() {
+        google.script.run
+          .withSuccessHandler((periodos) => {
+            const container = document.getElementById('periodos-list');
+            if (periodos.length === 0) {
+              container.innerHTML = '<p class="empty-state"><div class="empty-state-icon">📅</div><div>No hay periodos creados</div></p>';
+              return;
+            }
+            container.innerHTML = '<div class="stats-grid">' + periodos.map(p => `
+              <div class="stat-card">
+                <div class="stat-icon primary">📅</div>
+                <div class="stat-label">Periodo</div>
+                <div class="stat-value" style="font-size: 24px;">${p}</div>
+              </div>
+            `).join('') + '</div>';
+          })
+          .getPeriodos();
+      }
+
+      function loadCarrerasList() {
+        google.script.run
+          .withSuccessHandler((carreras) => {
+            const container = document.getElementById('carreras-list');
+            if (carreras.length === 0) {
+              container.innerHTML = '<p class="empty-state"><div class="empty-state-icon">🎓</div><div>No hay carreras creadas</div></p>';
+              return;
+            }
+            container.innerHTML = '<div class="stats-grid">' + carreras.map(c => `
+              <div class="stat-card">
+                <div class="stat-icon success">🎓</div>
+                <div class="stat-label">Carrera</div>
+                <div class="stat-value" style="font-size: 18px;">${c}</div>
+              </div>
+            `).join('') + '</div>';
+          })
+          .getCarreras();
+      }
+
+      function loadCarrerasForUsuario() {
+        google.script.run
+          .withSuccessHandler((carreras) => {
+            const select = document.getElementById('input-carrera-usuario');
+            select.innerHTML = '<option value="">Seleccione una carrera</option>';
+            carreras.forEach(c => {
+              const option = document.createElement('option');
+              option.value = c;
+              option.textContent = c;
+              select.appendChild(option);
+            });
+          })
+          .getCarreras();
+      }
+
+      function loadSuperadminRequisitosSelectors() {
+        google.script.run
+          .withSuccessHandler((periodos) => {
+            const select = document.getElementById('superadmin-periodo');
+            select.innerHTML = '<option value="">Seleccione un periodo</option>';
+            periodos.forEach((periodo) => {
+              const option = document.createElement('option');
+              option.value = periodo;
+              option.textContent = periodo;
+              select.appendChild(option);
+            });
+            select.onchange = () => {
+              loadSuperadminAsignaciones();
+            };
+          })
+          .getPeriodos();
+
+        google.script.run
+          .withSuccessHandler((carreras) => {
+            const select = document.getElementById('superadmin-carrera');
+            select.innerHTML = '<option value="">Seleccione una carrera</option>';
+            carreras.forEach((carrera) => {
+              const option = document.createElement('option');
+              option.value = carrera;
+              option.textContent = carrera;
+              select.appendChild(option);
+            });
+            select.onchange = () => {
+              loadSuperadminAsignaciones();
+            };
+          })
+          .getCarreras();
+      }
+
+      function loadSuperadminAsignaciones() {
+        const periodo = document.getElementById('superadmin-periodo').value;
+        const carrera = document.getElementById('superadmin-carrera').value;
+        const tbody = document.querySelector('#superadmin-asignaciones tbody');
+        if (!periodo || !carrera) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">📋</div><div>Seleccione un periodo y carrera</div></td></tr>';
+          return;
+        }
+
+        google.script.run
+          .withSuccessHandler((requisitos) => {
+            tbody.innerHTML = '';
+            if (requisitos.length === 0) {
+              tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">📋</div><div>No hay asignaciones para este periodo</div></td></tr>';
+              return;
+            }
+            requisitos.forEach((req) => {
+              const tr = document.createElement('tr');
+              const estadoClass = req.estado === 'ACTIVO' ? 'status-ACTIVO' : 'status-PENDIENTE';
+              tr.innerHTML = `
+                <td>${req.periodo}</td>
+                <td>${req.carrera}</td>
+                <td>${req.materia}</td>
+                <td>${req.documento}</td>
+                <td>${req.fechaLimite || '-'}</td>
+                <td><span class="status ${estadoClass}">${req.estado}</span></td>
+              `;
+              tbody.appendChild(tr);
+            });
+          })
+          .getRequisitosByCarreraPeriodo(carrera, periodo);
+      }
+
+      function saveSuperadminRequisitos() {
+        alert('Esta acción fue deshabilitada para Superadmin. Solo Coordinación de carrera puede asignar tareas.');
+      }
+
+      function openPeriodoModal() {
+        document.getElementById('modal-periodo').classList.add('active');
+      }
+
+      function openCarreraModal() {
+        document.getElementById('modal-carrera').classList.add('active');
+      }
+
+      function openUsuarioModal() {
+        document.getElementById('modal-usuario').classList.add('active');
+      }
+
+      function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+      }
+
+      function submitPeriodo() {
+        const periodo = document.getElementById('input-periodo').value.trim();
+        if (!periodo) {
+          alert('⚠️ Ingrese el código del periodo');
+          return;
+        }
+        google.script.run
+          .withSuccessHandler(() => {
+            alert('✓ Periodo creado correctamente');
+            closeModal('modal-periodo');
+            document.getElementById('input-periodo').value = '';
+            loadPeriodosList();
+          })
+          .withFailureHandler((error) => {
+            alert('❌ Error: ' + error.message);
+          })
+          .createPeriodo(periodo);
+      }
+
+      function submitCarrera() {
+        const nombre = document.getElementById('input-carrera').value.trim();
+        const coordinador = document.getElementById('input-coordinador').value.trim();
+        if (!nombre) {
+          alert('⚠️ Ingrese el nombre de la carrera');
+          return;
+        }
+        google.script.run
+          .withSuccessHandler(() => {
+            alert('✓ Carrera creada correctamente');
+            closeModal('modal-carrera');
+            document.getElementById('input-carrera').value = '';
+            document.getElementById('input-coordinador').value = '';
+            loadCarrerasList();
+            loadCarrerasForUsuario();
+          })
+          .withFailureHandler((error) => {
+            alert('❌ Error: ' + error.message);
+          })
+          .createCarrera(nombre, coordinador);
+      }
+
+      function submitUsuario() {
+        const nombre = document.getElementById('input-nombre').value.trim();
+        const correo = document.getElementById('input-correo').value.trim();
+        const password = document.getElementById('input-password').value.trim();
+        const rol = document.getElementById('input-rol').value;
+        const carrera = document.getElementById('input-carrera-usuario').value;
+
+        if (!nombre || !correo || !password || !rol) {
+          alert('⚠️ Complete todos los campos obligatorios');
+          return;
+        }
+
+        google.script.run
+          .withSuccessHandler(() => {
+            alert('✓ Usuario creado correctamente');
+            closeModal('modal-usuario');
+            document.getElementById('input-nombre').value = '';
+            document.getElementById('input-correo').value = '';
+            document.getElementById('input-password').value = '';
+          })
+          .withFailureHandler((error) => {
+            alert('❌ Error: ' + error.message);
+          })
+          .createUsuario(nombre, correo, password, rol, carrera);
+      }
+
+      function handleImportDocentes() {
+        const csv = prompt('Pegue el CSV de docentes con encabezados (Nombre,Correo,Carrera,Rol)');
+        if (!csv) return;
+        google.script.run
+          .withSuccessHandler(() => alert('✓ Docentes importados correctamente'))
+          .withFailureHandler((error) => alert('❌ Error: ' + error.message))
+          .importDocentesFromCsv(csv);
+      }
+
+      function handleImportMaterias() {
+        const csv = prompt('Pegue el CSV de materias con encabezados (Carrera,Nivel,Materia,Correo)');
+        if (!csv) return;
+        google.script.run
+          .withSuccessHandler(() => alert('✓ Materias importadas correctamente'))
+          .withFailureHandler((error) => alert('❌ Error: ' + error.message))
+          .importMateriasFromCsv(csv);
+      }
+
+      function handleImportAsignaciones() {
+        const csv = prompt('Pegue el CSV de asignaciones con encabezados (Correo,Carrera,Nivel,Materia)');
+        if (!csv) return;
+        google.script.run
+          .withSuccessHandler(() => alert('✓ Asignaciones importadas correctamente'))
+          .withFailureHandler((error) => alert('❌ Error: ' + error.message))
+          .importAsignacionesFromCsv(csv);
+      }
+
+      function downloadReport(sheetName) {
+        google.script.run
+          .withSuccessHandler((csv) => {
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${sheetName}_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+          })
+          .exportSheetCsv(sheetName);
+      }
+
+      const uploadArea = document.getElementById('upload-area');
+      if (uploadArea) {
+        uploadArea.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+          uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+          e.preventDefault();
+          uploadArea.classList.remove('dragover');
+          const file = e.dataTransfer.files[0];
+          if (file) {
+            handleFileSelect(file);
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
