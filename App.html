@@ -49,6 +49,13 @@
         justify-content: center;
         padding: 32px;
         background: var(--gradient-1);
+        position: relative;
+        z-index: 3000;
+        pointer-events: auto;
+      }
+
+      .app-container.login-guard {
+        pointer-events: none;
       }
 
       .login-card {
@@ -69,6 +76,7 @@
         align-items: flex-end;
         color: white;
         position: relative;
+        pointer-events: none;
       }
 
       .login-media::after {
@@ -76,6 +84,7 @@
         position: absolute;
         inset: 0;
         background: rgba(15, 23, 42, 0.55);
+        pointer-events: none;
       }
 
       .login-media-content {
@@ -99,6 +108,13 @@
         display: flex;
         flex-direction: column;
         gap: 20px;
+        position: relative;
+        z-index: 2;
+      }
+
+      .login-form input,
+      .login-form button {
+        pointer-events: auto;
       }
 
       .login-form h2 {
@@ -807,8 +823,8 @@
               <input id="password" type="password" placeholder="********" />
             </div>
           </div>
-          <button class="btn btn-primary" onclick="handleLogin()">Ingresar</button>
-          <button class="btn btn-link" onclick="toggleRecovery(true)">¿Olvidó su contraseña?</button>
+          <button type="button" class="btn btn-primary" onclick="handleLogin()">Ingresar</button>
+          <button type="button" class="btn btn-link" onclick="toggleRecovery(true)">¿Olvidó su contraseña?</button>
           <div id="login-message"></div>
 
           <div id="recovery-section" class="hidden">
@@ -828,9 +844,9 @@
               </div>
             </div>
             <div style="margin-top: 12px; display: flex; gap: 12px;">
-              <button class="btn btn-primary" onclick="sendRecoveryCode()">Enviar código</button>
-              <button class="btn btn-secondary" onclick="confirmRecovery()">Actualizar contraseña</button>
-              <button class="btn btn-link" onclick="toggleRecovery(false)">Volver</button>
+              <button type="button" class="btn btn-primary" onclick="sendRecoveryCode()">Enviar código</button>
+              <button type="button" class="btn btn-secondary" onclick="confirmRecovery()">Actualizar contraseña</button>
+              <button type="button" class="btn btn-link" onclick="toggleRecovery(false)">Volver</button>
             </div>
             <div id="recovery-message"></div>
           </div>
@@ -975,7 +991,6 @@
                     <th>Nivel</th>
                     <th>Materia</th>
                     <th>Periodo</th>
-                    <th>Documentos</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -985,23 +1000,30 @@
             <div class="card" id="docente-tareas-generales">
               <div class="card-header">
                 <div>
-                  <h4 class="card-title" style="font-size: 18px;">🎯 Tareas Generales del Periodo</h4>
-                  <p class="card-description">Requisitos institucionales no ligados a materias</p>
+                  <h4 class="card-title" style="font-size: 18px;">🎯 Tareas Documentales</h4>
+                  <p class="card-description">Documentos institucionales requeridos en el periodo</p>
                 </div>
                 <button class="btn btn-secondary btn-sm" onclick="openCapacitacionModal()">🎓 Registrar capacitación</button>
               </div>
               <div id="docente-generales-list"></div>
             </div>
 
-            <div class="card">
+            <div class="card" id="docente-certificados-card">
               <div class="card-header">
                 <div>
-                  <h4 class="card-title" style="font-size: 18px;">📄 Tareas por Materia</h4>
-                  <p class="card-description">Documentos requeridos por materia (cada fila incluye su botón de carga)</p>
+                  <h4 class="card-title" style="font-size: 18px;">🏅 Certificados del Periodo</h4>
+                  <p class="card-description">Módulo independiente de certificados por docente</p>
                 </div>
               </div>
-              <div id="docente-documentos-list"></div>
+              <div class="form-group" style="margin-bottom:12px;">
+                <label for="docente-cert-periodo">Periodo de registro</label>
+                <select id="docente-cert-periodo" onchange="handleDocenteCertPeriodoChange()"></select>
+              </div>
+              <div id="docente-certificados-list">
+                <div class="empty-state"><div class="empty-state-icon">🏅</div><div>No hay certificados asignados para este periodo.</div></div>
+              </div>
             </div>
+
 
             <div class="card">
               <div class="card-header">
@@ -1044,7 +1066,6 @@
                 <thead>
                   <tr>
                     <th>Fecha</th>
-                    <th>Materia</th>
                     <th>Documento</th>
                     <th>Estado</th>
                     <th>Observación</th>
@@ -1053,7 +1074,7 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td colspan="6" class="empty-state">
+                    <td colspan="5" class="empty-state">
                       <div class="empty-state-icon">📁</div>
                       <div>No hay documentos subidos aún</div>
                     </td>
@@ -1139,11 +1160,12 @@
                     <th>Docente</th>
                     <th>Correo</th>
                     <th>Total Materias</th>
+                    <th>Capacitaciones</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td colspan="3" class="empty-state">
+                    <td colspan="4" class="empty-state">
                       <div class="empty-state-icon">👥</div>
                       <div>Sin datos cargados</div>
                     </td>
@@ -1153,175 +1175,35 @@
             </div>
 
             <div class="card">
-            <div class="card-header">
-              <div>
-                <h4 class="card-title" style="font-size: 18px;">✏️ Habilitar Requisitos Documentales</h4>
-                <p class="card-description">Seleccione los documentos que serán obligatorios para los docentes</p>
-              </div>
-            </div>
-            <div class="card" style="margin-top: 16px;">
               <div class="card-header">
                 <div>
-                  <h4 class="card-title" style="font-size: 18px;">📌 Qué debe mostrar el sistema (CACES/CES)</h4>
-                  <p class="card-description">Listado de evidencias y reportes requeridos</p>
+                  <h4 class="card-title" style="font-size: 18px;">✏️ Habilitar Requisitos Documentales</h4>
+                  <p class="card-description">Seleccione los documentos que serán obligatorios para los docentes</p>
                 </div>
               </div>
-              <div class="stats-grid">
-                <div class="stat-card">
-                  <div class="stat-label">Evidencias docentes</div>
-                  <div>Evidencias docentes, Sílabo, Guías, Evaluaciones, Instrumentos de evaluación, Actas, Planificación</div>
-                </div>
-                <div class="stat-card">
-                  <div class="stat-label">Evidencias de gestión</div>
-                  <div>Listado de docentes, Listado de materias, Requisitos por carrera</div>
-                </div>
-                <div class="stat-card">
-                  <div class="stat-label">Cumplimiento</div>
-                  <div>Cumplimiento por semestre, Reportes de cumplimiento, Históricos por periodo</div>
-                </div>
-                <div class="stat-card">
-                  <div class="stat-label">Mejora continua</div>
-                  <div>Evidencias de mejora continua, Gráficos de avance</div>
-                </div>
-              </div>
-            </div>
-
-              <div class="form-grid" style="margin-bottom: 24px;">
+              <div class="form-grid" style="margin-bottom: 16px;">
                 <div class="form-group">
-                  <label for="admin-periodo">📅 Periodo Académico</label>
-                  <select id="admin-periodo">
-                    <option value="">Seleccione un periodo</option>
+                  <label for="admin-docente-select">👨‍🏫 Docente</label>
+                  <select id="admin-docente-select">
+                    <option value="">Todos los docentes</option>
                   </select>
                 </div>
                 <div class="form-group">
-                  <label for="admin-materia">📖 Materia</label>
-                  <select id="admin-materia">
-                    <option value="">Cargando...</option>
+                  <label for="admin-documento-select">📋 Tarea documental</label>
+                  <select id="admin-documento-select">
+                    <option value="PEAS (PLAN DE ESTUDIO DE ASIGNATURAS)">PEAS (PLAN DE ESTUDIO DE ASIGNATURAS)</option>
+                    <option value="PLANIFICACIÓN">PLANIFICACIÓN</option>
+                    <option value="HORARIO">HORARIO</option>
+                    <option value="GUÍAS PRÁCTICAS">GUÍAS PRÁCTICAS</option>
+                    <option value="COBERTURA BIBLIOGRÁFICA">COBERTURA BIBLIOGRÁFICA</option>
+                    <option value="INFORMES">INFORMES</option>
+                    <option value="ADAPTACIONES CURRICULARES">ADAPTACIONES CURRICULARES</option>
                   </select>
                 </div>
-                <div class="form-group">
-                  <label for="admin-fecha-limite">⏰ Fecha Límite (opcional)</label>
-                  <input type="date" id="admin-fecha-limite" />
-                </div>
               </div>
-
-              <label style="font-size: 14px; font-weight: 600; margin-bottom: 12px; display: block;">📋 Documentos Disponibles</label>
-              <div class="select-list" id="admin-documentos-select">
-                <div class="select-list-item" data-doc="PEAS">
-                  <div class="select-list-item-content">
-                    <div class="select-list-item-icon">📄</div>
-                    <div class="select-list-item-text">
-                      <div class="select-list-item-title">PEAS</div>
-                      <div class="select-list-item-subtitle">Plan de Estudio y Asignatura</div>
-                    </div>
-                  </div>
-                  <div class="select-list-item-action">
-                    <input type="checkbox" value="PEAS" checked style="width: 20px; height: 20px; cursor: pointer;" />
-                  </div>
-                </div>
-
-                <div class="select-list-item" data-doc="Evaluaciones">
-                  <div class="select-list-item-content">
-                    <div class="select-list-item-icon">📝</div>
-                    <div class="select-list-item-text">
-                      <div class="select-list-item-title">Evaluaciones</div>
-                      <div class="select-list-item-subtitle">Instrumentos de evaluación</div>
-                    </div>
-                  </div>
-                  <div class="select-list-item-action">
-                    <input type="checkbox" value="Evaluaciones" style="width: 20px; height: 20px; cursor: pointer;" />
-                  </div>
-                </div>
-
-                <div class="select-list-item" data-doc="Guías prácticas">
-                  <div class="select-list-item-content">
-                    <div class="select-list-item-icon">🔬</div>
-                    <div class="select-list-item-text">
-                      <div class="select-list-item-title">Guías prácticas</div>
-                      <div class="select-list-item-subtitle">Laboratorios y talleres</div>
-                    </div>
-                  </div>
-                  <div class="select-list-item-action">
-                    <input type="checkbox" value="Guías prácticas" checked style="width: 20px; height: 20px; cursor: pointer;" />
-                  </div>
-                </div>
-
-                <div class="select-list-item" data-doc="Planificación">
-                  <div class="select-list-item-content">
-                    <div class="select-list-item-icon">🗂️</div>
-                    <div class="select-list-item-text">
-                      <div class="select-list-item-title">Planificación</div>
-                      <div class="select-list-item-subtitle">Planificación académica del periodo</div>
-                    </div>
-                  </div>
-                  <div class="select-list-item-action">
-                    <input type="checkbox" value="Planificación" checked style="width: 20px; height: 20px; cursor: pointer;" />
-                  </div>
-                </div>
-
-                <div class="select-list-item" data-doc="Cobertura Bibliografía">
-                  <div class="select-list-item-content">
-                    <div class="select-list-item-icon">📚</div>
-                    <div class="select-list-item-text">
-                      <div class="select-list-item-title">Cobertura Bibliografía</div>
-                      <div class="select-list-item-subtitle">Evidencia de cobertura bibliográfica</div>
-                    </div>
-                  </div>
-                  <div class="select-list-item-action">
-                    <input type="checkbox" value="Cobertura Bibliografía" checked style="width: 20px; height: 20px; cursor: pointer;" />
-                  </div>
-                </div>
-
-                <div class="select-list-item" data-doc="Bibliografía">
-                  <div class="select-list-item-content">
-                    <div class="select-list-item-icon">📚</div>
-                    <div class="select-list-item-text">
-                      <div class="select-list-item-title">Bibliografía</div>
-                      <div class="select-list-item-subtitle">Referencias bibliográficas</div>
-                    </div>
-                  </div>
-                  <div class="select-list-item-action">
-                    <input type="checkbox" value="Bibliografía" style="width: 20px; height: 20px; cursor: pointer;" />
-                  </div>
-                </div>
-
-                <div class="select-list-item" data-doc="Informes">
-                  <div class="select-list-item-content">
-                    <div class="select-list-item-icon">📊</div>
-                    <div class="select-list-item-text">
-                      <div class="select-list-item-title">Informes</div>
-                      <div class="select-list-item-subtitle">Reportes de avance</div>
-                    </div>
-                  </div>
-                  <div class="select-list-item-action">
-                    <input type="checkbox" value="Informes" style="width: 20px; height: 20px; cursor: pointer;" />
-                  </div>
-                </div>
-
-                <div class="select-list-item" data-doc="Adaptaciones curriculares">
-                  <div class="select-list-item-content">
-                    <div class="select-list-item-icon">♿</div>
-                    <div class="select-list-item-text">
-                      <div class="select-list-item-title">Adaptaciones curriculares</div>
-                      <div class="select-list-item-subtitle">Inclusión educativa</div>
-                    </div>
-                  </div>
-                  <div class="select-list-item-action">
-                    <input type="checkbox" value="Adaptaciones curriculares" style="width: 20px; height: 20px; cursor: pointer;" />
-                  </div>
-                </div>
-              </div>
-
               <div class="action-buttons" style="margin-top: 24px;">
-                <button class="btn btn-primary" onclick="saveAdminRequisitos()">
-                  💾 Guardar Habilitación
-                </button>
-                <button class="btn btn-secondary" onclick="loadAdminAsignaciones()">
-                  🔄 Actualizar Tabla
-                </button>
-                <button class="btn btn-secondary" onclick="assignAdminTasks()">
-                  ✅ Asignar tareas
-                </button>
+                <button class="btn btn-secondary" onclick="loadAdminAsignaciones()">🔄 Actualizar Tabla</button>
+                <button class="btn btn-secondary" onclick="assignAdminTasks()">✅ Asignar tareas</button>
               </div>
             </div>
 
@@ -1329,7 +1211,7 @@
               <div class="card-header">
                 <div>
                   <h4 class="card-title" style="font-size: 18px;">📝 Asignaciones de Tareas Activas</h4>
-                  <p class="card-description">Documentos habilitados para el periodo seleccionado</p>
+                  <p class="card-description">Tareas generadas por docente para el periodo seleccionado</p>
                 </div>
               </div>
               <table id="admin-asignaciones">
@@ -1337,15 +1219,18 @@
                   <tr>
                     <th>Periodo</th>
                     <th>Carrera</th>
-                    <th>Materia</th>
+                    <th>Docente</th>
                     <th>Documento</th>
                     <th>Fecha Límite</th>
                     <th>Estado</th>
+                    <th>Archivo</th>
+                    <th>Observación</th>
+                    <th>Acción</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td colspan="6" class="empty-state">
+                    <td colspan="9" class="empty-state">
                       <div class="empty-state-icon">📋</div>
                       <div>Seleccione un periodo para ver las asignaciones</div>
                     </td>
@@ -1357,15 +1242,89 @@
             <div class="card">
               <div class="card-header">
                 <div>
+                  <h4 class="card-title" style="font-size: 18px;">🏅 Certificados (independiente)</h4>
+                  <p class="card-description">Generar, revisar y aprobar certificados por docente/periodo</p>
+                </div>
+              </div>
+              <div class="form-grid" style="margin-bottom:12px;">
+                <div class="form-group">
+                  <label for="admin-cert-periodo">Periodo de registro</label>
+                  <select id="admin-cert-periodo" onchange="loadAdminCertificados()"></select>
+                </div>
+                <div class="form-group">
+                  <label for="admin-cert-estado">Estado</label>
+                  <select id="admin-cert-estado" onchange="loadAdminCertificados()">
+                    <option value="">Todos</option>
+                    <option value="PENDIENTE">PENDIENTE</option>
+                    <option value="EN REVISION">EN REVISION</option>
+                    <option value="APROBADO">APROBADO</option>
+                    <option value="RECHAZADO">RECHAZADO</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="admin-cert-docente">Docente (correo o nombre)</label>
+                  <input type="text" id="admin-cert-docente" placeholder="Filtrar docente" oninput="loadAdminCertificados()" />
+                </div>
+                <div class="form-group">
+                  <label for="admin-cert-tipo">Tipo certificado</label>
+                  <input type="text" id="admin-cert-tipo" placeholder="Ej: CERT-001" oninput="loadAdminCertificados()" />
+                </div>
+              </div>
+              <div class="action-buttons" style="margin-bottom:12px;">
+                <button class="btn btn-secondary" onclick="generarCertificadosPeriodoAdmin()">🏅 Generar certificados del periodo</button>
+                <button class="btn btn-primary" onclick="enviarRecordatoriosCertificados()">📧 Recordar pendientes/rechazados</button>
+              </div>
+              <table id="admin-certificados-table">
+                <thead>
+                  <tr>
+                    <th>Periodo</th><th>Docente</th><th>Certificado</th><th>Estado</th><th>Archivo</th><th>Observación</th><th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td colspan="7" class="empty-state"><div class="empty-state-icon">🏅</div><div>Seleccione periodo para ver certificados</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
                   <h4 class="card-title" style="font-size: 18px;">⚡ Acciones rápidas</h4>
-                  <p class="card-description">Gestionar recordatorios y reportes</p>
+                  <p class="card-description">Enviar recordatorios por correo</p>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="admin-mail-para">📧 Para</label>
+                  <input type="email" id="admin-mail-para" placeholder="docente@institucion.edu" />
+                </div>
+                <div class="form-group">
+                  <label for="admin-mail-asunto">🧾 Asunto</label>
+                  <input type="text" id="admin-mail-asunto" placeholder="Recordatorio de carga documental" />
+                </div>
+              </div>
+              <div class="form-group" style="margin-top: 12px;">
+                <label for="admin-mail-mensaje">✉️ Mensaje</label>
+                <textarea id="admin-mail-mensaje" rows="4" placeholder="Estimado/a docente, por favor revisar tareas pendientes..."></textarea>
+              </div>
+              <div class="action-buttons" style="margin-top: 12px;">
+                <button class="btn btn-secondary" onclick="sendAdminReminderEmail()">📨 Enviar</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title" style="font-size: 18px;">📊 Reportes</h4>
+                  <p class="card-description">Descarga de listados y cumplimiento (Excel/PDF)</p>
                 </div>
               </div>
               <div class="action-buttons">
-                <button class="btn btn-primary">📧 Enviar recordatorios</button>
-                <button class="btn btn-secondary">✅ Aprobar documentos</button>
-                <button class="btn btn-secondary">📊 Descargar reporte Excel</button>
-                <button class="btn btn-secondary">📄 Descargar PDF</button>
+                <button class="btn btn-secondary" onclick="downloadAdminReport('docentes')">Listado de docentes</button>
+                <button class="btn btn-secondary" onclick="downloadAdminReport('materias')">Listado de materias</button>
+                <button class="btn btn-secondary" onclick="downloadAdminReport('requisitos')">Requisitos por carrera</button>
+                <button class="btn btn-secondary" onclick="downloadAdminReport('cumplimiento')">Reporte de cumplimiento (Excel)</button>
+                <button class="btn btn-secondary" onclick="downloadAdminReportPdf()">Reporte de cumplimiento (PDF)</button>
               </div>
             </div>
           </section>
@@ -1460,32 +1419,6 @@
               </table>
             </div>
 
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h4 class="card-title" style="font-size: 18px;">📌 Qué debe mostrar el sistema (CACES/CES)</h4>
-                  <p class="card-description">Listado de evidencias y reportes requeridos</p>
-                </div>
-              </div>
-              <div class="stats-grid">
-                <div class="stat-card">
-                  <div class="stat-label">Evidencias docentes</div>
-                  <div>Evidencias docentes, Sílabo, Guías, Evaluaciones, Instrumentos de evaluación, Actas, Planificación</div>
-                </div>
-                <div class="stat-card">
-                  <div class="stat-label">Evidencias de gestión</div>
-                  <div>Listado de docentes, Listado de materias, Requisitos por carrera</div>
-                </div>
-                <div class="stat-card">
-                  <div class="stat-label">Cumplimiento</div>
-                  <div>Cumplimiento por semestre, Reportes de cumplimiento, Históricos por periodo</div>
-                </div>
-                <div class="stat-card">
-                  <div class="stat-label">Mejora continua</div>
-                  <div>Evidencias de mejora continua, Gráficos de avance</div>
-                </div>
-              </div>
-            </div>
 
             <div class="card">
               <div class="card-header">
@@ -1733,6 +1666,10 @@
       let lastDocenteRequisitos = [];
       let lastDocenteHeader = null;
       let adminPeriodoSeleccionado = '';
+      let lastDocentePeriodoRequest = '';
+      let docentePanelNeedsRefresh = true;
+      let docentePeriodoWatcher = null;
+      let lastKnownDocentePeriodo = '';
 
       function handleLogin() {
         const email = document.getElementById('email').value.trim();
@@ -1752,6 +1689,20 @@
           .loginUser(email, password);
       }
 
+      function enableLoginInputs() {
+        ['email', 'password', 'recovery-email', 'recovery-code', 'recovery-pass'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.removeAttribute('disabled');
+          el.removeAttribute('readonly');
+          el.disabled = false;
+          el.readOnly = false;
+          el.style.pointerEvents = 'auto';
+          el.style.userSelect = 'text';
+          el.tabIndex = 0;
+        });
+      }
+
       function normalizeRole(role) {
         const normalized = String(role || '').trim().toUpperCase();
         if (['ADMIN', 'COORDINADOR', 'COORDINADOR_CARRERA', 'ADMINISTRADOR'].includes(normalized)) {
@@ -1763,9 +1714,22 @@
         return normalized || 'DOCENTE';
       }
 
+      function syncLoginInteractivity() {
+        const loginScreen = document.getElementById('login-screen');
+        const appContainer = document.getElementById('app-container');
+        const loginVisible = loginScreen && !loginScreen.classList.contains('hidden');
+        if (appContainer) {
+          appContainer.classList.toggle('login-guard', Boolean(loginVisible));
+        }
+        if (loginVisible) {
+          enableLoginInputs();
+        }
+      }
+
       function startApp() {
         document.getElementById('login-screen').classList.add('hidden');
         document.getElementById('app-container').classList.add('active');
+        syncLoginInteractivity();
         document.getElementById('top-user').textContent = currentUser.nombre;
         const normalizedRole = normalizeRole(currentUser.rol);
         currentUser.rol = normalizedRole;
@@ -1785,10 +1749,13 @@
 
         if (currentUser.rol === 'DOCENTE') {
           showSection('docente');
+          startDocentePeriodoWatcher();
           loadDocentePeriodos();
+          loadCertificadoPeriodosUI('docente');
         } else if (currentUser.rol === 'ADMIN_CARRERA') {
           showSection('admin');
           loadAdminSelectors();
+          loadCertificadoPeriodosUI('admin');
           loadAdminData();
         } else if (currentUser.rol === 'SUPERADMIN') {
           showSection('dashboard');
@@ -1847,6 +1814,10 @@
         if (sectionId === 'dashboard') {
           loadSuperadminDashboard();
         }
+        if (sectionId === 'docente') {
+          startDocentePeriodoWatcher();
+          setTimeout(() => syncDocentePeriodoAutoLoad(true), 0);
+        }
       }
 
       function toggleNavByRole(allowedSections) {
@@ -1860,26 +1831,53 @@
         currentUser = null;
         document.getElementById('app-container').classList.remove('active');
         document.getElementById('login-screen').classList.remove('hidden');
+        syncLoginInteractivity();
+      }
+
+      function getSelectedDocentePeriodo() {
+        const select = document.getElementById('docente-periodo');
+        if (!select) return '';
+        const rawValue = String(select.value || '').trim();
+        const currentOption = select.options && select.selectedIndex >= 0
+          ? select.options[select.selectedIndex]
+          : null;
+        const optionText = currentOption ? String(currentOption.textContent || '').trim() : '';
+        const candidate = rawValue || optionText;
+        if (candidate && candidate !== 'Todos los periodos' && candidate !== 'Seleccione un periodo' && candidate !== 'Cargando...') {
+          lastKnownDocentePeriodo = candidate;
+          return candidate;
+        }
+        return '';
+      }
+
+      function syncDocentePeriodoAutoLoad(force) {
+        const periodo = getSelectedDocentePeriodo();
+        if (!force && !docentePanelNeedsRefresh && periodo === lastDocentePeriodoRequest) return;
+        loadDocenteData(periodo);
+      }
+
+      function startDocentePeriodoWatcher() {
+        if (docentePeriodoWatcher) clearInterval(docentePeriodoWatcher);
+        docentePeriodoWatcher = setInterval(() => {
+          const section = document.getElementById('docente');
+          if (!section || section.classList.contains('hidden')) return;
+          syncDocentePeriodoAutoLoad(false);
+        }, 1200);
       }
 
       function handleDocentePeriodoChange() {
-        const select = document.getElementById('docente-periodo');
-        const periodo = select ? String(select.value || '').trim() : '';
-        if (!periodo) {
-          resetDocentePanelForPeriodo();
-          return;
-        }
-        loadDocenteData();
+        docentePanelNeedsRefresh = true;
+        lastKnownDocentePeriodo = getSelectedDocentePeriodo();
+        syncDocentePeriodoAutoLoad(true);
       }
 
-      function loadDocenteData() {
-        const periodo = String(document.getElementById('docente-periodo')?.value || '').trim();
-        if (!periodo) {
-          resetDocentePanelForPeriodo();
-          return;
-        }
+      function loadDocenteData(periodoOverride) {
+        const periodo = String(periodoOverride || getSelectedDocentePeriodo() || '').trim();
+        if (periodo) lastKnownDocentePeriodo = periodo;
+        console.log('[DOCENTE_UI] solicitando panel', { correo: currentUser?.correo, periodo });
         google.script.run
           .withSuccessHandler((response) => {
+            console.log('[DOCENTE_UI] respuesta panel', response);
             if (!response.success) {
               alert('⚠️ ' + (response.message || 'No se pudo cargar la información del docente.'));
               return;
@@ -1891,80 +1889,152 @@
             document.getElementById('docente-materias-count').textContent = response.materias.length;
             const pendientes = response.requisitos.filter((req) => req.estado === 'PENDIENTE').length;
             document.getElementById('docente-docs-pendientes').textContent = pendientes;
+            lastDocentePeriodoRequest = periodo;
+            docentePanelNeedsRefresh = false;
             renderDocenteMaterias(response.materias);
             renderDocenteDocumentos(response.requisitos, response.header);
+            renderCapacitacionesDocente(response.capacitaciones || []);
+            loadDocenteCertificados(currentUser.correo, getSelectedDocenteCertPeriodo() || periodo);
             loadHistorialDocente(currentUser.correo, periodo);
           })
           .withFailureHandler((error) => {
-            alert('❌ Error al cargar el panel docente: ' + error.message);
+            docentePanelNeedsRefresh = true;
+            console.error('[DOCENTE_UI] error panel', error);
+            const msg = (error && (error.message || error.toString && error.toString())) || 'Error no identificado';
+            alert('❌ Error al cargar el panel docente: ' + msg);
           })
           .getDocentePanelData(currentUser.correo, periodo);
       }
 
       function resetDocentePanelForPeriodo() {
+        docentePanelNeedsRefresh = true;
         document.getElementById('docente-nombre-stat').textContent = currentUser?.nombre || '-';
         document.getElementById('docente-carrera-stat').textContent = currentUser?.carrera || '-';
         document.getElementById('docente-materias-count').textContent = '0';
         document.getElementById('docente-docs-pendientes').textContent = '0';
+        const periodoActual = getSelectedDocentePeriodo();
+        const emptyMsg = periodoActual
+          ? 'No se encontraron asignaturas para el periodo seleccionado.'
+          : 'No tiene periodos asignados como docente.';
         document.querySelector('#docente-materias tbody').innerHTML =
-          '<tr><td colspan="5" class="empty-state"><div class="empty-state-icon">📅</div><div>Seleccione un periodo para visualizar sus asignaturas.</div></td></tr>';
-        document.getElementById('docente-documentos-list').innerHTML =
-          '<div class="empty-state"><div class="empty-state-icon">📄</div><div>Seleccione un periodo para cargar sus tareas pendientes.</div></div>';
+          `<tr><td colspan="4" class="empty-state"><div class="empty-state-icon">📅</div><div>${emptyMsg}</div></td></tr>`;
+        const docList = document.getElementById('docente-documentos-list');
+        if (docList) docList.innerHTML = '';
         document.getElementById('docente-generales-list').innerHTML =
           '<div class="empty-state"><div class="empty-state-icon">🎯</div><div>Seleccione un periodo para ver tareas generales.</div></div>';
+        const certList = document.getElementById('docente-certificados-list');
+        if (certList) certList.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🏅</div><div>Seleccione un periodo para ver certificados.</div></div>';
         document.querySelector('#docente-capacitaciones tbody').innerHTML =
           '<tr><td colspan="7" class="empty-state"><div class="empty-state-icon">🎓</div><div>Seleccione un periodo para ver sus capacitaciones.</div></td></tr>';
         document.querySelector('#docente-historial tbody').innerHTML =
-          '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">📁</div><div>Seleccione un periodo para ver su historial.</div></td></tr>';
+          '<tr><td colspan="5" class="empty-state"><div class="empty-state-icon">📁</div><div>Seleccione un periodo para ver su historial.</div></td></tr>';
       }
 
       function loadDocentePeriodos() {
+        const renderDocentePeriodos = (rawPeriodos) => {
+          const periodos = Array.from(new Set((rawPeriodos || [])
+            .map((p) => String(p || '').trim())
+            .filter((p) => p)));
+
+          const select = document.getElementById('docente-periodo');
+          select.innerHTML = '';
+          periodos.forEach((periodo) => {
+            const option = document.createElement('option');
+            option.value = periodo;
+            option.textContent = periodo;
+            select.appendChild(option);
+          });
+
+          if (lastKnownDocentePeriodo) {
+            const existing = Array.from(select.options).find((opt) => String(opt.value || '').trim() === lastKnownDocentePeriodo);
+            if (existing) select.value = lastKnownDocentePeriodo;
+          }
+          if (!select.value && periodos.length > 0) {
+            select.value = periodos[0];
+            lastKnownDocentePeriodo = periodos[0];
+          }
+
+          select.onchange = handleDocentePeriodoChange;
+          select.oninput = handleDocentePeriodoChange;
+          select.onclick = () => setTimeout(syncDocentePeriodoAutoLoad, 0);
+          resetDocentePanelForPeriodo();
+          syncDocentePeriodoAutoLoad(true);
+        };
+
+        google.script.run
+          .withSuccessHandler((periodosDocente) => {
+            if (periodosDocente && periodosDocente.length) {
+              renderDocentePeriodos(periodosDocente);
+              return;
+            }
+            google.script.run
+              .withSuccessHandler((periodosGlobales) => renderDocentePeriodos(periodosGlobales || []))
+              .withFailureHandler((error) => {
+                alert('❌ Error al cargar periodos globales: ' + (error?.message || 'Error no identificado'));
+              })
+              .getPeriodos();
+          })
+          .withFailureHandler((error) => {
+            alert('❌ Error al cargar periodos del docente: ' + (error?.message || 'Error no identificado'));
+          })
+          .getPeriodosByDocente(currentUser.correo);
+      }
+
+      function loadCertificadoPeriodosUI(mode) {
         google.script.run
           .withSuccessHandler((periodos) => {
-            const select = document.getElementById('docente-periodo');
-            select.innerHTML = '';
-            const placeholder = document.createElement('option');
-            placeholder.value = '';
-            placeholder.textContent = 'Seleccione un periodo';
-            placeholder.selected = true;
-            select.appendChild(placeholder);
-            periodos.forEach((periodo) => {
-              const option = document.createElement('option');
-              option.value = periodo;
-              option.textContent = periodo;
-              select.appendChild(option);
-            });
-            select.value = '';
-            select.onchange = handleDocentePeriodoChange;
-            resetDocentePanelForPeriodo();
-            if (String(select.value || '').trim()) {
-              loadDocenteData();
+            const values = (periodos || []).map((p) => String(p || '').trim()).filter((p) => p);
+            console.log('[CERT_UI] periodos registro', { mode, values });
+            if (mode === 'docente') {
+              const select = document.getElementById('docente-cert-periodo');
+              if (!select) return;
+              const prev = select.value;
+              select.innerHTML = values.map((p) => `<option value="${p}">${p}</option>`).join('');
+              if (prev && values.includes(prev)) select.value = prev;
+              if (!select.value && values.length) select.value = values[0];
+              handleDocenteCertPeriodoChange();
+            }
+            if (mode === 'admin') {
+              const select = document.getElementById('admin-cert-periodo');
+              if (!select) return;
+              const prev = select.value;
+              select.innerHTML = values.map((p) => `<option value="${p}">${p}</option>`).join('');
+              if (prev && values.includes(prev)) select.value = prev;
+              if (!select.value && values.length) select.value = values[0];
+              loadAdminCertificados();
             }
           })
           .withFailureHandler((error) => {
-            alert('❌ Error al cargar periodos: ' + error.message);
+            console.error('[CERT_UI] error periodos registro', error);
           })
-          .getPeriodos();
+          .getPeriodosRegistroCertificados();
+      }
+
+      function getSelectedDocenteCertPeriodo() {
+        return document.getElementById('docente-cert-periodo')?.value || '';
+      }
+
+      function handleDocenteCertPeriodoChange() {
+        const periodo = getSelectedDocenteCertPeriodo();
+        if (!periodo) return;
+        console.log('[CERT_UI] cambiar periodo docente certificados', { periodo });
+        loadDocenteCertificados(currentUser.correo, periodo);
       }
 
       function renderDocenteMaterias(materias) {
         const tbody = document.querySelector('#docente-materias tbody');
         tbody.innerHTML = '';
         if (materias.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="5" class="empty-state"><div class="empty-state-icon">📚</div><div>No tiene materias asignadas. Revise también sus tareas generales del periodo.</div></td></tr>';
+          tbody.innerHTML = '<tr><td colspan="4" class="empty-state"><div class="empty-state-icon">📚</div><div>No tiene materias asignadas. Revise también sus tareas generales del periodo.</div></td></tr>';
           return;
         }
         materias.forEach((materia) => {
-          const docsRequeridos = lastDocenteRequisitos.filter(
-            (req) => req.materia === materia.materia,
-          ).length;
           const row = document.createElement('tr');
           row.innerHTML = `
             <td>${materia.carrera}</td>
             <td>${materia.nivel}</td>
             <td><strong>${materia.materia}</strong></td>
             <td>${materia.periodo}</td>
-            <td><span class="badge">📄 ${docsRequeridos} documentos</span></td>
           `;
           tbody.appendChild(row);
         });
@@ -1974,11 +2044,11 @@
         const container = document.getElementById('docente-documentos-list');
         const seccionGenerales = document.getElementById('docente-tareas-generales');
         const listaGenerales = document.getElementById('docente-generales-list');
-        container.innerHTML = '';
+        if (container) container.innerHTML = '';
         listaGenerales.innerHTML = '';
 
-        const generales = requisitos.filter((req) => req.materia === 'GENERAL');
-        const porMateria = requisitos.filter((req) => req.materia !== 'GENERAL');
+        const generales = requisitos || [];
+        const porMateria = [];
 
         seccionGenerales.style.display = 'block';
         if (generales.length > 0) {
@@ -1989,27 +2059,7 @@
           listaGenerales.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🎯</div><div>No hay tareas generales asignadas para este periodo.</div></div>';
         }
 
-        if (porMateria.length === 0) {
-          container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✅</div><div>No hay documentos pendientes por materia</div></div>';
-          return;
-        }
-
-        const porMateriaAgrupado = porMateria.reduce((acc, req) => {
-          acc[req.materia] = acc[req.materia] || [];
-          acc[req.materia].push(req);
-          return acc;
-        }, {});
-
-        container.innerHTML = Object.entries(porMateriaAgrupado)
-          .map(([materia, docs]) => `
-            <div style="margin-bottom: 20px;">
-              <h4 style="font-size: 16px; margin-bottom: 12px; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
-                <span>📚</span> ${materia}
-              </h4>
-              ${docs.map((req) => renderDocenteDocumentoItem(req, header, false)).join('')}
-            </div>
-          `)
-          .join('');
+        if (container) container.style.display = "none";
       }
 
       function renderDocenteDocumentoItem(req, header, isGeneral) {
@@ -2061,16 +2111,36 @@
         const tbody = document.querySelector('#docente-capacitaciones tbody');
         if (!tbody) return;
         tbody.innerHTML = '';
-        const capacitaciones = (docs || []).filter(
-          (doc) => String(doc.documento || '').trim() === 'Certificado de Capacitación Docente',
-        );
+        const capacitaciones = (docs || [])
+          .map((doc) => {
+            if (doc.nombreCertificado !== undefined) {
+              return {
+                fecha: doc.fecha,
+                nombreCertificado: doc.nombreCertificado || '-',
+                horas: doc.horas || '-',
+                entidad: doc.entidad || '-',
+                lugar: doc.lugar || '-',
+                estado: doc.estado || 'EN REVISION',
+                link: doc.link || '',
+              };
+            }
+            const meta = parseCapacitacionMeta(doc.observacion);
+            return {
+              fecha: doc.fecha,
+              nombreCertificado: meta.nombreCertificado,
+              horas: meta.horas,
+              entidad: meta.entidad,
+              lugar: meta.lugar,
+              estado: doc.estado || 'EN REVISION',
+              link: doc.link || '',
+            };
+          });
         if (capacitaciones.length === 0) {
           tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><div class="empty-state-icon">🎓</div><div>No hay capacitaciones registradas aún</div></td></tr>';
           return;
         }
         capacitaciones.forEach((doc) => {
           const tr = document.createElement('tr');
-          const meta = parseCapacitacionMeta(doc.observacion);
           const fecha = new Date(doc.fecha);
           const fechaStr = Number.isNaN(fecha.getTime())
             ? doc.fecha
@@ -2082,25 +2152,26 @@
               : doc.estado === 'RECHAZADO' ? '✗' : '📄';
           tr.innerHTML = `
             <td>${fechaStr}</td>
-            <td>${meta.nombreCertificado}</td>
-            <td>${meta.horas}</td>
-            <td>${meta.entidad}</td>
-            <td>${meta.lugar}</td>
+            <td>${doc.nombreCertificado || '-'}</td>
+            <td>${doc.horas || '-'}</td>
+            <td>${doc.entidad || '-'}</td>
+            <td>${doc.lugar || '-'}</td>
             <td><span class="status status-${doc.estado.replace(' ', '-')}">${statusIcon} ${doc.estado}</span></td>
-            <td><a href="${doc.link}" target="_blank" style="color: var(--primary);">Ver certificado</a></td>
+            <td>${doc.link ? `<a href="${doc.link}" target="_blank" style="color: var(--primary);">Ver certificado</a>` : '-'}</td>
           `;
           tbody.appendChild(tr);
         });
       }
 
       function loadHistorialDocente(correo, periodo) {
+        console.log('[DOCENTE_UI] solicitando historial', { correo, periodo });
         google.script.run
           .withSuccessHandler((docs) => {
+            console.log('[DOCENTE_UI] respuesta historial', docs);
             const tbody = document.querySelector('#docente-historial tbody');
             tbody.innerHTML = '';
-            renderCapacitacionesDocente(docs);
             if (docs.length === 0) {
-              tbody.innerHTML = `<tr><td colspan="6" class="empty-state">
+              tbody.innerHTML = `<tr><td colspan="5" class="empty-state">
                 <div class="empty-state-icon">📁</div>
                 <div>No hay documentos subidos aún</div>
               </td></tr>`;
@@ -2119,7 +2190,6 @@
                 : fecha.toLocaleDateString('es-EC', { year: 'numeric', month: '2-digit', day: '2-digit' });
               tr.innerHTML = `
                 <td>${fechaStr}</td>
-                <td>${doc.materia}</td>
                 <td>${doc.documento}</td>
                 <td><span class="status status-${doc.estado.replace(' ', '-')}">${statusIcon} ${doc.estado}</span></td>
                 <td style="max-width: 300px;">${doc.observacion || '-'}</td>
@@ -2127,6 +2197,9 @@
               `;
               tbody.appendChild(tr);
             });
+          })
+          .withFailureHandler((error) => {
+            console.error('[DOCENTE_UI] error historial', error);
           })
           .getHistorialDocente(correo, periodo);
       }
@@ -2250,6 +2323,38 @@
         const reader = new FileReader();
         reader.onload = () => {
           const base64 = reader.result.split(',')[1];
+          if (currentUploadData.kind === 'CERTIFICADO') {
+            google.script.run
+              .withSuccessHandler((response) => {
+                if (!response.success) {
+                  alert('❌ ' + (response.message || 'No se pudo subir certificado.'));
+                  document.getElementById('btn-upload-file').disabled = false;
+                  document.getElementById('btn-upload-file').textContent = '📤 Subir Documento';
+                  return;
+                }
+                alert('✓ Certificado enviado correctamente. Estado: En revisión.');
+                closeModal('modal-upload');
+                loadDocenteData();
+              })
+              .withFailureHandler((error) => {
+                alert('❌ Error: ' + (error?.message || 'Error subiendo certificado'));
+                document.getElementById('btn-upload-file').disabled = false;
+                document.getElementById('btn-upload-file').textContent = '📤 Subir Documento';
+              })
+              .uploadCertificadoDocente({
+                certTipoId: currentUploadData.certTipoId,
+                nombreCertificado: currentUploadData.documento,
+                docente: currentUser.nombre,
+                correo: currentUser.correo,
+                carrera: currentUser.carrera,
+                periodo: currentUploadData.periodo,
+                fileName: selectedFile.name,
+                mimeType: selectedFile.type,
+                fileContent: base64,
+              });
+            return;
+          }
+
           google.script.run
             .withSuccessHandler((response) => {
               if (!response.success) {
@@ -2321,28 +2426,8 @@
       function loadAdminSelectors() {
         google.script.run
           .withSuccessHandler((periodos) => {
-            const select = document.getElementById('admin-periodo');
-            select.innerHTML = '<option value="">Seleccione un periodo</option>';
-            periodos.forEach(periodo => {
-              const option = document.createElement('option');
-              option.value = periodo;
-              option.textContent = periodo;
-              select.appendChild(option);
-            });
-
-            select.onchange = () => {
-              loadMateriasByCarrera();
-              loadAdminAsignaciones();
-              loadAdminData();
-            };
-            if (periodos.length > 0) {
-              select.value = periodos[0];
-              loadMateriasByCarrera();
-              loadAdminAsignaciones();
-            }
-
             const seguimiento = document.getElementById('admin-periodo-seguimiento');
-            seguimiento.innerHTML = '<option value="">Todos</option>';
+            seguimiento.innerHTML = '<option value="">Seleccione un periodo</option>';
             periodos.forEach((periodo) => {
               const option = document.createElement('option');
               option.value = periodo;
@@ -2351,10 +2436,14 @@
             });
             seguimiento.onchange = () => {
               loadAdminData();
+              loadAdminAsignaciones();
+              loadAdminCertificados();
             };
             if (periodos.length > 0) {
               seguimiento.value = periodos[0];
               loadAdminData();
+              loadAdminAsignaciones();
+              loadAdminCertificados();
             }
           })
           .getPeriodos();
@@ -2367,147 +2456,350 @@
             const tbody = document.querySelector('#admin-docentes-carrera tbody');
             tbody.innerHTML = '';
             if (!docentes.length) {
-              tbody.innerHTML = '<tr><td colspan="3" class="empty-state"><div class="empty-state-icon">👥</div><div>No hay docentes registrados</div></td></tr>';
-              return;
+              tbody.innerHTML = '<tr><td colspan="4" class="empty-state"><div class="empty-state-icon">👥</div><div>No hay docentes registrados</div></td></tr>';
+            } else {
+              docentes.forEach((docente) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                  <td>${docente.nombre}</td>
+                  <td>${docente.correo}</td>
+                  <td>${docente.materias}</td>
+                  <td>${docente.capacitaciones || 0}</td>
+                `;
+                tbody.appendChild(tr);
+              });
             }
-            docentes.forEach((docente) => {
-              const tr = document.createElement('tr');
-              tr.innerHTML = `
-                <td>${docente.nombre}</td>
-                <td>${docente.correo}</td>
-                <td>${docente.materias}</td>
-              `;
-              tbody.appendChild(tr);
-            });
+
+            const docenteSelect = document.getElementById('admin-docente-select');
+            if (docenteSelect) {
+              const prev = docenteSelect.value;
+              docenteSelect.innerHTML = '<option value="">Todos los docentes</option>';
+              docentes.forEach((d) => {
+                const option = document.createElement('option');
+                option.value = d.correo;
+                option.textContent = `${d.nombre} (${d.correo})`;
+                docenteSelect.appendChild(option);
+              });
+              if (prev) docenteSelect.value = prev;
+            }
           })
           .getDocentesPorCarrera(currentUser.carrera, periodo);
       }
 
-      function loadMateriasByCarrera() {
-        const periodo = document.getElementById('admin-periodo').value;
-        if (!periodo) return;
-
-        google.script.run
-          .withSuccessHandler((materias) => {
-            const select = document.getElementById('admin-materia');
-            select.innerHTML = '';
-            const optionGeneral = document.createElement('option');
-            optionGeneral.value = 'GENERAL';
-            optionGeneral.textContent = '📌 GENERAL (Tarea Institucional)';
-            optionGeneral.style.fontWeight = 'bold';
-            optionGeneral.style.background = '#fef3c7';
-            select.appendChild(optionGeneral);
-            const separator = document.createElement('option');
-            separator.disabled = true;
-            separator.textContent = '──────────────────';
-            select.appendChild(separator);
-            materias.forEach((materia) => {
-              if (materia !== 'GENERAL') {
-                const option = document.createElement('option');
-                option.value = materia;
-                option.textContent = materia;
-                select.appendChild(option);
-              }
-            });
-          })
-          .getMateriasByCarrera(currentUser.carrera, periodo);
-      }
-
       function loadAdminAsignaciones() {
-        const periodo = document.getElementById('admin-periodo')?.value;
+        const periodo = document.getElementById('admin-periodo-seguimiento')?.value;
         if (!periodo) {
           const tbody = document.querySelector('#admin-asignaciones tbody');
-          tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">📋</div><div>Seleccione un periodo</div></td></tr>';
+          tbody.innerHTML = '<tr><td colspan="9" class="empty-state"><div class="empty-state-icon">📋</div><div>Seleccione un periodo</div></td></tr>';
           return;
         }
 
         google.script.run
-          .withSuccessHandler((requisitos) => {
+          .withSuccessHandler((asignaciones) => {
             const tbody = document.querySelector('#admin-asignaciones tbody');
             tbody.innerHTML = '';
 
-            if (requisitos.length === 0) {
-              tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">📋</div><div>No hay asignaciones para este periodo</div></td></tr>';
+            if (asignaciones.length === 0) {
+              tbody.innerHTML = '<tr><td colspan="9" class="empty-state"><div class="empty-state-icon">📋</div><div>No hay tareas generadas para este periodo</div></td></tr>';
               return;
             }
 
-            requisitos.forEach((req) => {
+            asignaciones.forEach((item) => {
               const tr = document.createElement('tr');
-              const estadoClass = req.estado === 'ACTIVO' ? 'status-ACTIVO' : 'status-PENDIENTE';
+              const estadoRaw = String(item.estado || 'PENDIENTE').toUpperCase();
+              const estadoClass = estadoRaw === 'APROBADO'
+                ? 'status-APROBADO'
+                : estadoRaw === 'RECHAZADO'
+                  ? 'status-RECHAZADO'
+                  : estadoRaw === 'EN REVISION'
+                    ? 'status-EN-REVISION'
+                    : estadoRaw === 'MIXTO'
+                      ? 'status-PENDIENTE'
+                      : 'status-PENDIENTE';
+              const taskIds = Array.isArray(item.taskIds) ? item.taskIds : [];
+              const estadoOptions = ['PENDIENTE', 'EN REVISION', 'APROBADO', 'RECHAZADO']
+                .map((estado) => `<option value="${estado}" ${estado === estadoRaw ? 'selected' : ''}>${estado}</option>`)
+                .join('');
+              const linkHtml = item.linkArchivo
+                ? `<a href="${item.linkArchivo}" target="_blank" style="color: var(--primary);">Ver archivo</a>`
+                : '-';
               tr.innerHTML = `
-                <td>${req.periodo}</td>
-                <td>${req.carrera}</td>
-                <td>${req.materia}</td>
-                <td>${req.documento}</td>
-                <td>${req.fechaLimite || '-'}</td>
-                <td><span class="status ${estadoClass}">${req.estado}</span></td>
+                <td>${item.periodo}</td>
+                <td>${item.carrera}</td>
+                <td>${item.docente}</td>
+                <td>${item.documento}</td>
+                <td>${item.fechaLimite || '-'}</td>
+                <td><span class="status ${estadoClass}">${item.estado}</span></td>
+                <td>${linkHtml}</td>
+                <td>${item.observacion || '-'}</td>
+                <td>
+                  <select class="status-select" data-task-ids="${taskIds.join('|')}" style="min-width: 140px;">
+                    ${estadoOptions}
+                  </select>
+                </td>
               `;
+              const selectEstado = tr.querySelector('select.status-select');
+              if (selectEstado) {
+                selectEstado.addEventListener('change', function () {
+                  updateAdminTaskEstado(this.dataset.taskIds, this.value);
+                });
+              }
               tbody.appendChild(tr);
             });
           })
-          .getRequisitosByCarreraPeriodo(currentUser.carrera, periodo);
-      }
-
-      function saveAdminRequisitos() {
-        const periodo = document.getElementById('admin-periodo').value;
-        const materia = document.getElementById('admin-materia').value;
-        const fechaLimite = document.getElementById('admin-fecha-limite').value;
-
-        if (!periodo) {
-          alert('⚠️ Debe seleccionar un periodo');
-          return;
-        }
-
-        const checkboxes = document.querySelectorAll('#admin-documentos-select input[type="checkbox"]:checked');
-        const documentos = Array.from(checkboxes).map(cb => cb.value);
-
-        if (documentos.length === 0) {
-          alert('⚠️ Seleccione al menos un documento');
-          return;
-        }
-
-        let saved = 0;
-        documentos.forEach(documento => {
-          google.script.run
-            .withSuccessHandler(() => {
-              saved++;
-              if (saved === documentos.length) {
-                alert('✓ Requisitos guardados correctamente');
-                loadAdminAsignaciones();
-                checkboxes.forEach(cb => cb.checked = false);
-                document.getElementById('admin-fecha-limite').value = '';
-              }
-            })
-            .saveRequisito(currentUser.carrera, materia, documento, fechaLimite, periodo, 'ACTIVO');
-        });
+          .getAsignacionesDocentesByCarreraPeriodo(currentUser.carrera, periodo);
       }
 
       function assignAdminTasks() {
-        const periodo = document.getElementById('admin-periodo').value;
-        const materia = document.getElementById('admin-materia').value;
-        const fechaLimite = document.getElementById('admin-fecha-limite').value;
+        const periodo = document.getElementById('admin-periodo-seguimiento')?.value || '';
         if (!periodo) {
           alert('⚠️ Debe seleccionar un periodo');
           return;
         }
-        const checkboxes = document.querySelectorAll('#admin-documentos-select input[type="checkbox"]:checked');
-        const documentos = Array.from(checkboxes).map((cb) => cb.value);
+        const documento = document.getElementById('admin-documento-select')?.value || '';
+        const documentos = documento ? [documento] : [];
+        const docenteObjetivo = document.getElementById('admin-docente-select')?.value || '';
         if (documentos.length === 0) {
-          alert('⚠️ Seleccione al menos un documento');
+          alert('⚠️ Seleccione una tarea documental.');
           return;
         }
         google.script.run
           .withSuccessHandler((result) => {
-            alert(`✓ Tareas asignadas a docentes (${result.created} tareas en ${result.docentes} docentes)`);
+            if (result && result.message) {
+              alert(`ℹ️ ${result.message}`);
+            } else {
+              alert(`✓ Tareas generadas (${result.created} nuevas, ${result.existing || 0} existentes, ${result.docentes} docentes)`);
+            }
             loadAdminAsignaciones();
+              loadAdminCertificados();
+            loadAdminData();
           })
           .withFailureHandler((error) => {
-            alert('❌ Error al asignar tareas: ' + error.message);
+            const msg = (error && (error.message || error.toString && error.toString())) || 'Error no identificado';
+            alert('❌ Error al asignar tareas: ' + msg);
           })
-          .assignTasksToDocentes(currentUser.carrera, periodo, materia, documentos, fechaLimite, currentUser.correo);
+          .assignTasksToDocentes(currentUser.carrera, periodo, 'GENERAL', documentos, '', currentUser.correo, docenteObjetivo);
       }
 
-      function loadSuperadminData() {
+      function updateAdminTaskEstado(taskIds, nuevoEstado) {
+        if (!taskIds) {
+          alert('⚠️ No se encontró referencia de tareas para actualizar estado');
+          return;
+        }
+        google.script.run
+          .withSuccessHandler((result) => {
+            alert(`✓ Estado actualizado a ${result.estado} (${result.updated} tarea(s))`);
+            loadAdminAsignaciones();
+              loadAdminCertificados();
+            loadAdminData();
+          })
+          .withFailureHandler((error) => {
+            const msg = (error && (error.message || error.toString && error.toString())) || 'Error no identificado';
+            alert('❌ Error al actualizar estado: ' + msg);
+          })
+          .updateTareasEstado(taskIds, nuevoEstado);
+      }
+
+      function sendAdminReminderEmail() {
+        const para = document.getElementById('admin-mail-para')?.value?.trim() || '';
+        const asunto = document.getElementById('admin-mail-asunto')?.value?.trim() || '';
+        const mensaje = document.getElementById('admin-mail-mensaje')?.value?.trim() || '';
+        if (!para) {
+          alert('⚠️ Debe ingresar el correo destino.');
+          return;
+        }
+        google.script.run
+          .withSuccessHandler(() => {
+            alert('✓ Recordatorio enviado correctamente');
+          })
+          .withFailureHandler((error) => {
+            alert('❌ Error al enviar recordatorio: ' + (error?.message || 'Error no identificado'));
+          })
+          .sendRecordatorioCorreo(para, asunto, mensaje);
+      }
+
+      function downloadTextAsFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType || 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
+      }
+
+      function downloadAdminReport(type) {
+        const periodo = document.getElementById('admin-periodo-seguimiento')?.value || '';
+        google.script.run
+          .withSuccessHandler((csv) => {
+            const fileName = `reporte_${type}_${periodo || 'sin_periodo'}.csv`;
+            downloadTextAsFile(csv, fileName, 'text/csv;charset=utf-8;');
+          })
+          .withFailureHandler((error) => {
+            alert('❌ Error al generar reporte: ' + (error?.message || 'Error no identificado'));
+          })
+          .getAdminReportCsv(type, currentUser.carrera, periodo);
+      }
+
+      function downloadAdminReportPdf() {
+        const periodo = document.getElementById('admin-periodo-seguimiento')?.value || '';
+        google.script.run
+          .withSuccessHandler((csv) => {
+            const html = `<html><head><meta charset="utf-8"><title>Reporte cumplimiento</title></head><body><pre>${csv}</pre></body></html>`;
+            const win = window.open('', '_blank');
+            win.document.write(html);
+            win.document.close();
+            win.print();
+          })
+          .withFailureHandler((error) => {
+            alert('❌ Error al generar PDF: ' + (error?.message || 'Error no identificado'));
+          })
+          .getAdminReportCsv('cumplimiento', currentUser.carrera, periodo);
+      }
+
+      function loadDocenteCertificados(correo, periodo) {
+        const container = document.getElementById('docente-certificados-list');
+        if (!container) return;
+        const periodoRegistro = periodo || getSelectedDocenteCertPeriodo();
+        if (!periodoRegistro) {
+          container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🏅</div><div>Seleccione periodo de registro para certificados.</div></div>';
+          return;
+        }
+        console.log('[CERT_DOCENTE] cargar', { correo, periodoRegistro });
+        google.script.run
+          .withSuccessHandler((rows) => {
+            if (!rows || !rows.length) {
+              container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🏅</div><div>No hay certificados configurados para este periodo.</div></div>';
+              return;
+            }
+            container.innerHTML = rows.map((item) => `
+              <div class="select-list-item">
+                <div class="select-list-item-content">
+                  <div class="select-list-item-icon">🏅</div>
+                  <div class="select-list-item-text">
+                    <div class="select-list-item-title">${item.nombreCertificado} <small>(${item.certTipoId})</small></div>
+                    <div class="select-list-item-subtitle">Estado: ${item.estado} | Versión: ${item.version || 0} | Periodo: ${item.periodo}</div>
+                  </div>
+                </div>
+                <div class="select-list-item-action">
+                  ${item.link ? `<a href="${item.link}" target="_blank" style="color:var(--primary)">Ver</a>` : ''}
+                  ${(item.estado === 'PENDIENTE' || item.estado === 'RECHAZADO' || !item.regId) ? `<button class="btn btn-primary btn-sm" onclick="openUploadCertificadoFromEncoded('${encodeURIComponent(item.certTipoId || '')}','${encodeURIComponent(item.nombreCertificado || '')}','${encodeURIComponent(item.periodo || '')}')">📤 Subir certificado</button>` : ''}
+                </div>
+              </div>
+            `).join('');
+          })
+          .withFailureHandler((error) => {
+            container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div>${error?.message || 'Error cargando certificados'}</div></div>`;
+          })
+          .getCertificadosDocente(correo, periodoRegistro);
+      }
+
+      function openUploadCertificadoFromEncoded(certTipoId, nombreCertificado, periodo) {
+        openUploadCertificado(
+          decodeURIComponent(certTipoId || ''),
+          decodeURIComponent(nombreCertificado || ''),
+          decodeURIComponent(periodo || '')
+        );
+      }
+
+      function openUploadCertificado(certTipoId, nombreCertificado, periodo) {
+        currentUploadData = { kind: 'CERTIFICADO', certTipoId, documento: nombreCertificado, periodo, carrera: currentUser.carrera };
+        document.getElementById('upload-modal-title').textContent = `Subir certificado: ${nombreCertificado}`;
+        document.getElementById('modal-upload').classList.add('active');
+        resetUploadModal();
+      }
+
+      function generarCertificadosPeriodoAdmin() {
+        const periodo = document.getElementById('admin-cert-periodo')?.value || '';
+        const docenteObjetivo = document.getElementById('admin-docente-select')?.value || '';
+        if (!periodo) {
+          alert('⚠️ Debe seleccionar periodo de registro');
+          return;
+        }
+        google.script.run
+          .withSuccessHandler((res) => {
+            alert(`✓ Certificados generados: ${res.created} (existentes ${res.existentes || 0})`);
+            loadAdminCertificados();
+          })
+          .withFailureHandler((error) => alert('❌ ' + (error?.message || 'Error generando certificados')))
+          .generarCertificadosDelPeriodo(currentUser.carrera, periodo, '', docenteObjetivo);
+      }
+
+      function loadAdminCertificados() {
+        const periodo = document.getElementById('admin-cert-periodo')?.value || '';
+        const estado = document.getElementById('admin-cert-estado')?.value || '';
+        const docenteFiltro = document.getElementById('admin-cert-docente')?.value || '';
+        const tipoFiltro = document.getElementById('admin-cert-tipo')?.value || '';
+        const tbody = document.querySelector('#admin-certificados-table tbody');
+        if (!tbody) return;
+        if (!periodo) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><div class="empty-state-icon">🏅</div><div>Seleccione periodo</div></td></tr>';
+          return;
+        }
+        console.log('[CERT_ADMIN] filtros', { periodo, estado, docenteFiltro, tipoFiltro });
+        google.script.run
+          .withSuccessHandler((rows) => {
+            if (!rows || !rows.length) {
+              tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><div class="empty-state-icon">🏅</div><div>No hay certificados para el filtro seleccionado</div></td></tr>';
+              return;
+            }
+            tbody.innerHTML = '';
+            rows.forEach((item) => {
+              const safeId = encodeURIComponent(item.regId || '');
+              const tr = document.createElement('tr');
+              tr.innerHTML = `
+                <td>${item.periodo}</td>
+                <td>${item.docente}<br/><small>${item.correo}</small></td>
+                <td>${item.nombreCertificado}<br/><small>${item.certTipoId}</small><br/><small>v${item.version || 1}</small></td>
+                <td>${item.estado}</td>
+                <td>${item.link ? `<a href="${item.link}" target="_blank">Ver archivo</a>` : '-'}</td>
+                <td><input type="text" id="obs-${safeId}" value="${item.observacion || ''}" placeholder="Observación" /></td>
+                <td>
+                  <select id="estado-${safeId}">
+                    <option ${item.estado==='EN REVISION'?'selected':''}>EN REVISION</option>
+                    <option ${item.estado==='APROBADO'?'selected':''}>APROBADO</option>
+                    <option ${item.estado==='RECHAZADO'?'selected':''}>RECHAZADO</option>
+                  </select>
+                  <button class="btn btn-secondary btn-sm" onclick="reviewCertificadoAdmin('${safeId}')">Guardar</button>
+                </td>`;
+              tbody.appendChild(tr);
+            });
+          })
+          .withFailureHandler((error) => {
+            tbody.innerHTML = `<tr><td colspan="7" class="empty-state"><div class="empty-state-icon">❌</div><div>${error?.message || 'Error'}</div></td></tr>`;
+          })
+          .getCertificadosAdmin(currentUser.carrera, periodo, estado, docenteFiltro, tipoFiltro);
+      }
+
+      function reviewCertificadoAdmin(encodedRegId) {
+        const regId = decodeURIComponent(encodedRegId || '');
+        const estado = document.getElementById(`estado-${encodedRegId}`)?.value || 'EN REVISION';
+        const observacion = document.getElementById(`obs-${encodedRegId}`)?.value || '';
+        google.script.run
+          .withSuccessHandler(() => {
+            alert('✓ Estado de certificado actualizado');
+            loadAdminCertificados();
+          })
+          .withFailureHandler((error) => alert('❌ ' + (error?.message || 'Error revisando certificado')))
+          .reviewCertificadoDocente(regId, estado, observacion);
+      }
+
+      function enviarRecordatoriosCertificados() {
+        const periodo = document.getElementById('admin-cert-periodo')?.value || '';
+        if (!periodo) {
+          alert('⚠️ Seleccione periodo de registro');
+          return;
+        }
+        google.script.run
+          .withSuccessHandler((res) => {
+            alert(`✓ Recordatorios enviados a ${res.sent} docentes (${res.totalRegistros} registros)`);
+          })
+          .withFailureHandler((error) => alert('❌ ' + (error?.message || 'Error enviando recordatorios')))
+          .sendCertificadosReminder(currentUser.carrera, periodo, ['PENDIENTE', 'RECHAZADO']);
+      }
+
+function loadSuperadminData() {
         loadSuperadminDashboard();
         loadPeriodosList();
         loadCarrerasList();
@@ -2704,15 +2996,15 @@
         const carrera = document.getElementById('superadmin-carrera').value;
         const tbody = document.querySelector('#superadmin-asignaciones tbody');
         if (!periodo || !carrera) {
-          tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">📋</div><div>Seleccione un periodo y carrera</div></td></tr>';
+          tbody.innerHTML = '<tr><td colspan="5" class="empty-state"><div class="empty-state-icon">📋</div><div>Seleccione un periodo y carrera</div></td></tr>';
           return;
         }
 
         google.script.run
-          .withSuccessHandler((requisitos) => {
+          .withSuccessHandler((asignaciones) => {
             tbody.innerHTML = '';
             if (requisitos.length === 0) {
-              tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">📋</div><div>No hay asignaciones para este periodo</div></td></tr>';
+              tbody.innerHTML = '<tr><td colspan="5" class="empty-state"><div class="empty-state-icon">📋</div><div>No hay asignaciones para este periodo</div></td></tr>';
               return;
             }
             requisitos.forEach((req) => {
@@ -2878,6 +3170,21 @@
           }
         });
       }
+
+      enableLoginInputs();
+      syncLoginInteractivity();
+      window.addEventListener('pageshow', () => {
+        enableLoginInputs();
+        syncLoginInteractivity();
+      });
+      window.setTimeout(() => {
+        enableLoginInputs();
+        syncLoginInteractivity();
+      }, 200);
+      window.setTimeout(() => {
+        enableLoginInputs();
+        syncLoginInteractivity();
+      }, 1000);
     </script>
   </body>
 </html>
