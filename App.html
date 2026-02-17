@@ -1001,7 +1001,7 @@
               <div class="card-header">
                 <div>
                   <h4 class="card-title" style="font-size: 18px;">🎯 Tareas Documentales</h4>
-                  <p class="card-description">Documentos institucionales requeridos en el periodo</p>
+                  <p class="card-description">Documentos por asignatura y requerimientos generales del periodo</p>
                 </div>
                 <button class="btn btn-secondary btn-sm" onclick="openCapacitacionModal()">🎓 Registrar capacitación</button>
               </div>
@@ -1177,33 +1177,73 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h4 class="card-title" style="font-size: 18px;">✏️ Habilitar Requisitos Documentales</h4>
-                  <p class="card-description">Seleccione los documentos que serán obligatorios para los docentes</p>
+                  <h4 class="card-title" style="font-size: 18px;">✏️ Tareas Documentales por Docente</h4>
+                  <p class="card-description">Asigne documentos personales (no ligados a asignatura) con fecha de entrega</p>
                 </div>
               </div>
               <div class="form-grid" style="margin-bottom: 16px;">
                 <div class="form-group">
-                  <label for="admin-docente-select">👨‍🏫 Docente</label>
-                  <select id="admin-docente-select">
-                    <option value="">Todos los docentes</option>
+                  <label for="admin-docente-general-select">👨‍🏫 Docente</label>
+                  <select id="admin-docente-general-select">
+                    <option value="">Seleccione un docente</option>
                   </select>
                 </div>
                 <div class="form-group">
-                  <label for="admin-documento-select">📋 Tarea documental</label>
-                  <select id="admin-documento-select">
-                    <option value="PEAS (PLAN DE ESTUDIO DE ASIGNATURAS)">PEAS (PLAN DE ESTUDIO DE ASIGNATURAS)</option>
+                  <label for="admin-documento-general-select">📄 Tarea documental</label>
+                  <select id="admin-documento-general-select">
+                    <option value="PLAN DE MEJORAS">PLAN DE MEJORAS</option>
+                    <option value="EVALUACIÓN DOCENTE">EVALUACIÓN DOCENTE</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="admin-fecha-general">📅 Fecha entrega</label>
+                  <input type="date" id="admin-fecha-general" />
+                </div>
+              </div>
+              <div class="action-buttons" style="margin-top: 24px;">
+                <button class="btn btn-secondary" onclick="assignAdminGeneralTasks()">✅ Asignar tarea documental</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title" style="font-size: 18px;">📘 Tareas por Asignatura</h4>
+                  <p class="card-description">Asigne tareas por docente + materia + fecha límite</p>
+                </div>
+              </div>
+              <div class="form-grid" style="margin-bottom: 16px;">
+                <div class="form-group">
+                  <label for="admin-docente-asignatura-select">👨‍🏫 Docente</label>
+                  <select id="admin-docente-asignatura-select" onchange="loadAdminMateriasOptions()">
+                    <option value="">Seleccione un docente</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="admin-materia-select">📚 Materia</label>
+                  <select id="admin-materia-select">
+                    <option value="">Seleccione una materia</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="admin-documento-asignatura-select">📋 Tarea por asignatura</label>
+                  <select id="admin-documento-asignatura-select">
+                    <option value="PEAS (PLAN DE ESTUDIO DE LAS ASIGNATURAS)">PEAS (PLAN DE ESTUDIO DE LAS ASIGNATURAS)</option>
                     <option value="PLANIFICACIÓN">PLANIFICACIÓN</option>
                     <option value="HORARIO">HORARIO</option>
                     <option value="GUÍAS PRÁCTICAS">GUÍAS PRÁCTICAS</option>
                     <option value="COBERTURA BIBLIOGRÁFICA">COBERTURA BIBLIOGRÁFICA</option>
                     <option value="INFORMES">INFORMES</option>
-                    <option value="ADAPTACIONES CURRICULARES">ADAPTACIONES CURRICULARES</option>
                   </select>
+                </div>
+                <div class="form-group">
+                  <label for="admin-fecha-asignatura">📅 Fecha límite</label>
+                  <input type="date" id="admin-fecha-asignatura" />
                 </div>
               </div>
               <div class="action-buttons" style="margin-top: 24px;">
                 <button class="btn btn-secondary" onclick="loadAdminAsignaciones()">🔄 Actualizar Tabla</button>
-                <button class="btn btn-secondary" onclick="assignAdminTasks()">✅ Asignar tareas</button>
+                <button class="btn btn-secondary" onclick="assignAdminSubjectTasks()">✅ Asignar tareas por asignatura</button>
               </div>
             </div>
 
@@ -1214,12 +1254,34 @@
                   <p class="card-description">Tareas generadas por docente para el periodo seleccionado</p>
                 </div>
               </div>
+              <div class="form-grid" style="margin-bottom: 12px;">
+                <div class="form-group">
+                  <label for="admin-asig-docente">🔎 Filtrar por docente</label>
+                  <input type="text" id="admin-asig-docente" placeholder="Nombre o correo" oninput="loadAdminAsignaciones()" />
+                </div>
+                <div class="form-group">
+                  <label for="admin-asig-estado">📌 Filtrar por estado</label>
+                  <select id="admin-asig-estado" onchange="loadAdminAsignaciones()">
+                    <option value="">Todos</option>
+                    <option value="PENDIENTE">PENDIENTE</option>
+                    <option value="EN REVISION">EN REVISION</option>
+                    <option value="APROBADO">APROBADO</option>
+                    <option value="RECHAZADO">RECHAZADO</option>
+                    <option value="MIXTO">MIXTO</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="admin-asig-documento">🗂 Filtrar por documento</label>
+                  <input type="text" id="admin-asig-documento" placeholder="Nombre de documento" oninput="loadAdminAsignaciones()" />
+                </div>
+              </div>
               <table id="admin-asignaciones">
                 <thead>
                   <tr>
                     <th>Periodo</th>
                     <th>Carrera</th>
                     <th>Docente</th>
+                    <th>Asignatura(s)</th>
                     <th>Documento</th>
                     <th>Fecha Límite</th>
                     <th>Estado</th>
@@ -1230,7 +1292,7 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td colspan="9" class="empty-state">
+                    <td colspan="10" class="empty-state">
                       <div class="empty-state-icon">📋</div>
                       <div>Seleccione un periodo para ver las asignaciones</div>
                     </td>
@@ -2047,17 +2109,36 @@
         if (container) container.innerHTML = '';
         listaGenerales.innerHTML = '';
 
-        const generales = requisitos || [];
-        const porMateria = [];
+        const all = requisitos || [];
+        const generales = all.filter((req) => {
+          const materia = String(req.materia || '').toUpperCase();
+          const doc = String(req.documento || '').toUpperCase();
+          return materia === 'GENERAL' || doc === 'PLAN DE MEJORAS' || doc === 'EVALUACIÓN DOCENTE';
+        });
+        const porMateria = all.filter((req) => {
+          const materia = String(req.materia || '').toUpperCase();
+          const doc = String(req.documento || '').toUpperCase();
+          return materia !== 'GENERAL' && doc !== 'PLAN DE MEJORAS' && doc !== 'EVALUACIÓN DOCENTE';
+        });
 
         seccionGenerales.style.display = 'block';
-        if (generales.length > 0) {
-          listaGenerales.innerHTML = generales
-            .map((req) => renderDocenteDocumentoItem(req, header, true))
-            .join('');
+        const bloques = [];
+
+        bloques.push('<h5 style="margin:8px 0 10px;">📘 Documentos por asignatura</h5>');
+        if (porMateria.length > 0) {
+          bloques.push(porMateria.map((req) => renderDocenteDocumentoItem(req, header, false)).join(''));
         } else {
-          listaGenerales.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🎯</div><div>No hay tareas generales asignadas para este periodo.</div></div>';
+          bloques.push('<div class="empty-state"><div class="empty-state-icon">📘</div><div>No hay documentos por asignatura en este periodo.</div></div>');
         }
+
+        bloques.push('<h5 style="margin:18px 0 10px;">🎯 Documentos generales</h5>');
+        if (generales.length > 0) {
+          bloques.push(generales.map((req) => renderDocenteDocumentoItem(req, header, true)).join(''));
+        } else {
+          bloques.push('<div class="empty-state"><div class="empty-state-icon">🎯</div><div>No hay tareas generales asignadas para este periodo.</div></div>');
+        }
+
+        listaGenerales.innerHTML = bloques.join('');
 
         if (container) container.style.display = "none";
       }
@@ -2438,15 +2519,48 @@
               loadAdminData();
               loadAdminAsignaciones();
               loadAdminCertificados();
+              loadAdminMateriasOptions();
             };
             if (periodos.length > 0) {
               seguimiento.value = periodos[0];
               loadAdminData();
               loadAdminAsignaciones();
               loadAdminCertificados();
+              loadAdminMateriasOptions();
             }
           })
           .getPeriodos();
+      }
+
+      function loadAdminMateriasOptions() {
+        const periodo = document.getElementById('admin-periodo-seguimiento')?.value || '';
+        const docente = document.getElementById('admin-docente-asignatura-select')?.value || '';
+        const materiaSelect = document.getElementById('admin-materia-select');
+        if (!materiaSelect) return;
+        const setBase = () => {
+          materiaSelect.innerHTML = '<option value="">Seleccione una materia</option>';
+        };
+        setBase();
+        if (!periodo || !docente) return;
+
+        google.script.run
+          .withSuccessHandler((materias) => {
+            const prev = materiaSelect.value;
+            setBase();
+            (materias || []).forEach((materia) => {
+              const option = document.createElement('option');
+              option.value = materia;
+              option.textContent = materia;
+              materiaSelect.appendChild(option);
+            });
+            if (prev && Array.from(materiaSelect.options).some((o) => o.value === prev)) {
+              materiaSelect.value = prev;
+            }
+          })
+          .withFailureHandler(() => {
+            setBase();
+          })
+          .getMateriasAsignablesAdmin(currentUser.carrera, periodo, docente);
       }
 
       function loadAdminDocentesPorCarrera() {
@@ -2470,10 +2584,12 @@
               });
             }
 
-            const docenteSelect = document.getElementById('admin-docente-select');
-            if (docenteSelect) {
+            const docenteGeneral = document.getElementById('admin-docente-general-select');
+            const docenteAsignatura = document.getElementById('admin-docente-asignatura-select');
+            [docenteGeneral, docenteAsignatura].forEach((docenteSelect) => {
+              if (!docenteSelect) return;
               const prev = docenteSelect.value;
-              docenteSelect.innerHTML = '<option value="">Todos los docentes</option>';
+              docenteSelect.innerHTML = '<option value="">Seleccione un docente</option>';
               docentes.forEach((d) => {
                 const option = document.createElement('option');
                 option.value = d.correo;
@@ -2481,7 +2597,8 @@
                 docenteSelect.appendChild(option);
               });
               if (prev) docenteSelect.value = prev;
-            }
+            });
+            loadAdminMateriasOptions();
           })
           .getDocentesPorCarrera(currentUser.carrera, periodo);
       }
@@ -2490,21 +2607,35 @@
         const periodo = document.getElementById('admin-periodo-seguimiento')?.value;
         if (!periodo) {
           const tbody = document.querySelector('#admin-asignaciones tbody');
-          tbody.innerHTML = '<tr><td colspan="9" class="empty-state"><div class="empty-state-icon">📋</div><div>Seleccione un periodo</div></td></tr>';
+          tbody.innerHTML = '<tr><td colspan="10" class="empty-state"><div class="empty-state-icon">📋</div><div>Seleccione un periodo</div></td></tr>';
           return;
         }
+
+        const filtroDocente = (document.getElementById('admin-asig-docente')?.value || '').trim().toLowerCase();
+        const filtroEstado = (document.getElementById('admin-asig-estado')?.value || '').trim().toUpperCase();
+        const filtroDocumento = (document.getElementById('admin-asig-documento')?.value || '').trim().toLowerCase();
 
         google.script.run
           .withSuccessHandler((asignaciones) => {
             const tbody = document.querySelector('#admin-asignaciones tbody');
             tbody.innerHTML = '';
 
-            if (asignaciones.length === 0) {
-              tbody.innerHTML = '<tr><td colspan="9" class="empty-state"><div class="empty-state-icon">📋</div><div>No hay tareas generadas para este periodo</div></td></tr>';
+            const filtradas = (asignaciones || []).filter((item) => {
+              const docente = String(item.docente || item.correo || '').toLowerCase();
+              const estado = String(item.estado || '').toUpperCase();
+              const documento = String(item.documento || '').toLowerCase();
+              if (filtroDocente && !docente.includes(filtroDocente)) return false;
+              if (filtroEstado && estado !== filtroEstado) return false;
+              if (filtroDocumento && !documento.includes(filtroDocumento)) return false;
+              return true;
+            });
+
+            if (filtradas.length === 0) {
+              tbody.innerHTML = '<tr><td colspan="10" class="empty-state"><div class="empty-state-icon">📋</div><div>No hay tareas para el filtro seleccionado</div></td></tr>';
               return;
             }
 
-            asignaciones.forEach((item) => {
+            filtradas.forEach((item) => {
               const tr = document.createElement('tr');
               const estadoRaw = String(item.estado || 'PENDIENTE').toUpperCase();
               const estadoClass = estadoRaw === 'APROBADO'
@@ -2527,6 +2658,7 @@
                 <td>${item.periodo}</td>
                 <td>${item.carrera}</td>
                 <td>${item.docente}</td>
+                <td>${item.asignaturas || 'GENERAL'}</td>
                 <td>${item.documento}</td>
                 <td>${item.fechaLimite || '-'}</td>
                 <td><span class="status ${estadoClass}">${item.estado}</span></td>
@@ -2550,15 +2682,20 @@
           .getAsignacionesDocentesByCarreraPeriodo(currentUser.carrera, periodo);
       }
 
-      function assignAdminTasks() {
+      function assignAdminGeneralTasks() {
         const periodo = document.getElementById('admin-periodo-seguimiento')?.value || '';
         if (!periodo) {
           alert('⚠️ Debe seleccionar un periodo');
           return;
         }
-        const documento = document.getElementById('admin-documento-select')?.value || '';
+        const docenteObjetivo = document.getElementById('admin-docente-general-select')?.value || '';
+        const documento = document.getElementById('admin-documento-general-select')?.value || '';
         const documentos = documento ? [documento] : [];
-        const docenteObjetivo = document.getElementById('admin-docente-select')?.value || '';
+        const fechaLimite = document.getElementById('admin-fecha-general')?.value || '';
+        if (!docenteObjetivo) {
+          alert('⚠️ Seleccione un docente.');
+          return;
+        }
         if (documentos.length === 0) {
           alert('⚠️ Seleccione una tarea documental.');
           return;
@@ -2578,7 +2715,48 @@
             const msg = (error && (error.message || error.toString && error.toString())) || 'Error no identificado';
             alert('❌ Error al asignar tareas: ' + msg);
           })
-          .assignTasksToDocentes(currentUser.carrera, periodo, 'GENERAL', documentos, '', currentUser.correo, docenteObjetivo);
+          .assignTasksToDocentes(currentUser.carrera, periodo, 'GENERAL', documentos, fechaLimite, currentUser.correo, docenteObjetivo);
+      }
+
+      function assignAdminSubjectTasks() {
+        const periodo = document.getElementById('admin-periodo-seguimiento')?.value || '';
+        if (!periodo) {
+          alert('⚠️ Debe seleccionar un periodo');
+          return;
+        }
+        const docenteObjetivo = document.getElementById('admin-docente-asignatura-select')?.value || '';
+        const materia = document.getElementById('admin-materia-select')?.value || '';
+        const documento = document.getElementById('admin-documento-asignatura-select')?.value || '';
+        const documentos = documento ? [documento] : [];
+        const fechaLimite = document.getElementById('admin-fecha-asignatura')?.value || '';
+        if (!docenteObjetivo) {
+          alert('⚠️ Seleccione un docente.');
+          return;
+        }
+        if (!materia) {
+          alert('⚠️ Seleccione una materia.');
+          return;
+        }
+        if (documentos.length === 0) {
+          alert('⚠️ Seleccione una tarea por asignatura.');
+          return;
+        }
+        google.script.run
+          .withSuccessHandler((result) => {
+            if (result && result.message) {
+              alert(`ℹ️ ${result.message}`);
+            } else {
+              alert(`✓ Tareas generadas (${result.created} nuevas, ${result.existing || 0} existentes, ${result.docentes} docentes)`);
+            }
+            loadAdminAsignaciones();
+            loadAdminCertificados();
+            loadAdminData();
+          })
+          .withFailureHandler((error) => {
+            const msg = (error && (error.message || error.toString && error.toString())) || 'Error no identificado';
+            alert('❌ Error al asignar tareas por asignatura: ' + msg);
+          })
+          .assignTasksToDocentes(currentUser.carrera, periodo, materia, documentos, fechaLimite, currentUser.correo, docenteObjetivo);
       }
 
       function updateAdminTaskEstado(taskIds, nuevoEstado) {
@@ -2712,7 +2890,7 @@
 
       function generarCertificadosPeriodoAdmin() {
         const periodo = document.getElementById('admin-cert-periodo')?.value || '';
-        const docenteObjetivo = document.getElementById('admin-docente-select')?.value || '';
+        const docenteObjetivo = '';
         if (!periodo) {
           alert('⚠️ Debe seleccionar periodo de registro');
           return;
