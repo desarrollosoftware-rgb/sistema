@@ -360,9 +360,9 @@ function uploadEvidence(payload) {
   if (!validateDocenteMateria(correo, materia, periodo)) {
     return { success: false, message: 'Materia no asignada para el docente.' };
   }
-  const folder = ensureEvidenceFolder(carrera, docente, periodo);
+  const evidenceFolder = ensureEvidenceFolder(carrera, docente, periodo);
   const blob = Utilities.newBlob(Utilities.base64Decode(fileContent), mimeType, fileName);
-  const file = folder.createFile(blob);
+  const file = evidenceFolder.createFile(blob);
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.sheets.registroArchivos);
   sheet.appendRow([docente, correo, carrera, materia, documento, file.getUrl(), new Date(), 'EN REVISION', periodo, observacion || '']);
   logEvent(correo, 'UPLOAD_EVIDENCIA', `${documento} - ${materia}`);
@@ -622,7 +622,7 @@ function getRequisitosPendientes(carreras, materias, periodo, correo) {
       carrera: normalizePlain(row[0]),
       materia: normalizePlain(row[2]) || 'GENERAL',
       documento: normalizePlain(row[3]),
-      fechaLimite: row[4],
+      fechaLimite: normalizeFechaLimite(row[4]),
       periodo: row[1],
       estado: resolveDocumentoEstado(
         registros,
@@ -647,7 +647,7 @@ function getRequisitosPendientes(carreras, materias, periodo, correo) {
       carrera: normalizePlain(row[2]),
       materia: normalizePlain(row[4]) || 'GENERAL',
       documento: normalizePlain(row[5]),
-      fechaLimite: row[6],
+      fechaLimite: normalizeFechaLimite(row[6]),
       periodo: row[3],
       estado: resolveDocumentoEstado(
         registros,
@@ -665,7 +665,17 @@ function getRequisitosPendientes(carreras, materias, periodo, correo) {
   const unique = new Map();
   [...requisitosBase, ...tareasDirectas].forEach((item) => {
     const key = `${normalizeKey(item.materia)}::${normalizeKey(item.documento)}::${normalizePlain(item.periodo)}`;
-    if (!unique.has(key)) unique.set(key, item);
+    if (!unique.has(key)) {
+      unique.set(key, item);
+      return;
+    }
+    const existing = unique.get(key);
+    if (!existing.fechaLimite && item.fechaLimite) {
+      existing.fechaLimite = item.fechaLimite;
+    }
+    if (normalizeKey(existing.estado) === 'pendiente' && normalizeKey(item.estado) !== 'pendiente') {
+      existing.estado = item.estado;
+    }
   });
   return Array.from(unique.values());
 }
@@ -739,6 +749,21 @@ function normalizePlain(value) {
     .replace(/[\u2010\u2011\u2012\u2013\u2014\u2212]/g, '-')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function normalizeFechaLimite(value) {
+  if (!value) return '';
+  if (Object.prototype.toString.call(value) === '[object Date]') {
+    if (Number.isNaN(value.getTime())) return '';
+    return Utilities.formatDate(value, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  }
+  const text = normalizePlain(value);
+  if (!text) return '';
+  const parsed = new Date(text);
+  if (!Number.isNaN(parsed.getTime())) {
+    return Utilities.formatDate(parsed, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  }
+  return text;
 }
 
 function normalizePeriodoKey(value) {
@@ -888,6 +913,7 @@ function saveRequisito(carrera, materia, documento, fechaLimite, periodo, estado
   if (!sheet) throw new Error('Hoja CATALOGO_REQUISITOS/REQUISITOS no existe.');
   const rows = sheet.getDataRange().getValues();
   const activo = (estado || 'ACTIVO') === 'INACTIVO' ? 'NO' : 'SI';
+  const fechaNormalizada = normalizeFechaLimite(fechaLimite);
   const existingIndex = rows.findIndex((row, index) =>
     index > 0 &&
     normalizeKey(row[0]) === normalizeKey(carrera) &&
@@ -897,10 +923,10 @@ function saveRequisito(carrera, materia, documento, fechaLimite, periodo, estado
   );
 
   if (existingIndex > 0) {
-    sheet.getRange(existingIndex + 1, 5).setValue(fechaLimite || '');
+    sheet.getRange(existingIndex + 1, 5).setValue(fechaNormalizada);
     sheet.getRange(existingIndex + 1, 6).setValue(activo);
   } else {
-    sheet.appendRow([carrera, periodo, materia || 'GENERAL', documento, fechaLimite || '', activo]);
+    sheet.appendRow([carrera, periodo, materia || 'GENERAL', documento, fechaNormalizada, activo]);
   }
 
   logEvent(Session.getActiveUser().getEmail(), 'SAVE_CATALOGO_REQUISITO', `${documento} - ${materia} - ${periodo}`);
@@ -910,6 +936,7 @@ function saveRequisito(carrera, materia, documento, fechaLimite, periodo, estado
 function assignTasksToDocentes(carrera, periodo, materia, documentos, fechaLimite, asignadoPor, docenteObjetivo) {
   const normalizedCarrera = normalizeKey(carrera);
   const normalizedPeriodo = normalizePlain(periodo);
+  const fechaNormalizada = normalizeFechaLimite(fechaLimite);
   if (!normalizedCarrera || !normalizedPeriodo) {
     throw new Error('Faltan datos para asignar tareas a docentes.');
   }
@@ -946,7 +973,7 @@ function assignTasksToDocentes(carrera, periodo, materia, documentos, fechaLimit
     catalogo = documentos
       .map((doc) => normalizePlain(doc))
       .filter((doc) => doc)
-      .map((doc) => ({ materia: materiaSeleccionada, documento: doc, fechaLimite: fechaLimite || '' }));
+      .map((doc) => ({ materia: materiaSeleccionada, documento: doc, fechaLimite: fechaNormalizada }));
   }
 
   // Fallback: usar catálogo por carrera+periodo solo si no hubo selección explícita.
@@ -973,7 +1000,7 @@ function assignTasksToDocentes(carrera, periodo, materia, documentos, fechaLimit
     catalogo = documentos
       .map((doc) => normalizePlain(doc))
       .filter((doc) => doc)
-      .map((doc) => ({ materia: normalizedMateria, documento: doc, fechaLimite: fechaLimite || '' }));
+      .map((doc) => ({ materia: normalizedMateria, documento: doc, fechaLimite: fechaNormalizada }));
   }
 
   if (!catalogo.length) {
@@ -1124,7 +1151,7 @@ function getAsignacionesDocentesByCarreraPeriodo(carrera, periodo) {
         correoDocente,
         docente: nombreByCorreo.get(correoDocente) || row[1],
         documento,
-        fechaLimite: row[6] || '',
+        fechaLimite: normalizeFechaLimite(row[6]),
         estados: [],
         taskIds: [],
         materias: new Set(),
@@ -1137,7 +1164,7 @@ function getAsignacionesDocentesByCarreraPeriodo(carrera, periodo) {
     item.taskIds.push(normalizePlain(row[0]));
     const materia = normalizePlain(row[4]);
     if (materia && materia !== 'GENERAL') item.materias.add(materia);
-    if (!item.fechaLimite && row[6]) item.fechaLimite = row[6];
+    if (!item.fechaLimite && row[6]) item.fechaLimite = normalizeFechaLimite(row[6]);
   });
 
   // Vincular último archivo subido por docente/documento/periodo.
@@ -1182,6 +1209,7 @@ function getAsignacionesDocentesByCarreraPeriodo(carrera, periodo) {
       carrera: item.carrera,
       docente: item.docente,
       correo: item.correoDocente,
+      asignaturas: item.materias.size ? Array.from(item.materias).sort((a, b) => a.localeCompare(b)).join(', ') : 'GENERAL',
       documento: item.documento,
       fechaLimite: item.fechaLimite,
       estado: resolveEstado(item.estados),
@@ -1418,8 +1446,8 @@ function uploadCertificadoDocente(payload) {
     return { success: false, message: 'Datos incompletos para subir certificado.' };
   }
 
-  const folder = ensureEvidenceFolder(carrera, docente || correo, normalizedPeriodo);
-  const certFolder = getOrCreateFolder('Certificados', folder);
+  const evidenceFolder = ensureEvidenceFolder(carrera, docente || correo, normalizedPeriodo);
+  const certFolder = getOrCreateFolder('Certificados', evidenceFolder);
   const blob = Utilities.newBlob(Utilities.base64Decode(fileContent), mimeType, fileName);
   const file = certFolder.createFile(blob);
 
@@ -1814,6 +1842,31 @@ function getDocentesPorCarrera(carrera, periodo) {
       capacitaciones: capCount.get(correo) || 0,
     };
   });
+}
+
+function getMateriasAsignablesAdmin(carrera, periodo, correoDocente) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const materiasSheet = ss.getSheetByName(CONFIG.sheets.materiasDocentes);
+  if (!materiasSheet) return [];
+
+  const normalizedCarrera = normalizeKey(carrera);
+  const normalizedPeriodo = normalizePlain(periodo);
+  const normalizedCorreo = normalizeKey(correoDocente);
+  const rows = materiasSheet.getDataRange().getValues();
+  const materias = new Set();
+
+  rows.forEach((row, index) => {
+    if (index === 0) return;
+    if (normalizeKey(row[1]) !== normalizedCarrera) return;
+    if (normalizedPeriodo && !periodoMatches(row[4], normalizedPeriodo, false)) return;
+    if (normalizedCorreo && !emailMatches(row[0], normalizedCorreo)) return;
+
+    const materia = normalizePlain(row[3]);
+    if (!materia || normalizeKey(materia) === 'general') return;
+    materias.add(materia);
+  });
+
+  return Array.from(materias).sort((a, b) => a.localeCompare(b));
 }
 
 function getUsuariosList() {
